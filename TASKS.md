@@ -226,7 +226,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `api-gateway/`, `booking-service/.../service`.
 - **Verify:** `./gradlew :api-gateway:test --tests '*GatewayIT' :booking-service:test --tests '*SeatLimitIT'`. Testler: JWT'siz istek 401. `registered=false` 403. Eşik üstü istek 429 ve `Retry-After` döner. Captcha token'sız join 403 alır. Hesap 4 koltuktan fazlasını almaya çalışırsa 422.
 
-- [ ] **T26: Uygulama container'ları ve edge entegrasyonu**
+- [x] **T26: Uygulama container'ları ve edge entegrasyonu**
 - **Amaç:** Tüm sistem `docker compose` ile uçtan uca çalışsın.
 - **Yapılacaklar:** `config-server` ve `discovery-server` dahil her uygulama için multi-stage Dockerfile (Temurin 21 JRE, Gradle `bootJar` ve katmanlı jar, Gradle cache'i ayrı katman). Compose `apps` profile'ı: `config-server` (`./config-repo` salt-okunur bind mount, `CONFIG_REPO_PATH=/config-repo`) ve `discovery-server` önce başlar ve `healthy` olur. Diğer uygulamalar `depends_on` ile bu ikisi, PostgreSQL, Redis, Kafka ve `kafka-init` hazır olmadan başlamaz (`CONFIG_SERVER_URL=http://config-server:8888`, `SPRING_PROFILES_ACTIVE=docker`). Readiness healthcheck: `/actuator/health/readiness`. `docker` Spring profili container-içi adresleri kullanır. `edge` upstream'i `api-gateway` olur. `scripts/e2e-happy-path.sh` `edge` (8080) üzerinden çalışır. README'ye uygulama portlarını ekle.
 - **Dokunulacak:** her modülün `Dockerfile`'ı, `docker-compose.yml`, `scripts/`, `README.md`.

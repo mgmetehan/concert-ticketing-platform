@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 # edge (8080) cache davranışı: aynı seatmap isteği önce MISS sonra HIT; queue/booking/payments cache'lenmez.
 # Önkoşul: altyapı + seed edilmiş etkinlik 1. catalog-service çalışmıyorsa script başlatır ve işi bitince durdurur.
+# Cache davranışını gateway'den bağımsız ölçmek için edge'i geçici olarak host'taki catalog-service'e çevirir
+# (EDGE_UPSTREAM=host.docker.internal:8102, önek /api/catalog kesilir), bitince varsayılan upstream'e (api-gateway) döndürür.
 cd "$(dirname "$0")/.." || exit 1
 EDGE=${EDGE_URL:-http://localhost:8080}
 STARTED=""
 fail() { echo "FAIL: $*"; exit 1; }
-cleanup() { [ -n "$STARTED" ] && ./scripts/local-run.sh stop $STARTED >/dev/null 2>&1; }
+edge_up() { docker compose up -d --force-recreate --wait edge >/dev/null 2>&1; }
+cleanup() {
+  [ -n "$STARTED" ] && ./scripts/local-run.sh stop $STARTED >/dev/null 2>&1
+  env -u EDGE_UPSTREAM -u EDGE_STRIP_PREFIX docker compose up -d --force-recreate --wait edge >/dev/null 2>&1
+}
 trap cleanup EXIT
 
 if ! curl -sf localhost:8102/actuator/health | grep -q '"status":"UP"'; then
@@ -16,6 +22,8 @@ if ! curl -sf localhost:8102/actuator/health | grep -q '"status":"UP"'; then
   ./scripts/local-run.sh start $(echo $STARTED | tr ' ' '\n' | sort -r | tr '\n' ' ') >/dev/null || fail "servisler başlamadı"
   for i in $(seq 1 60); do curl -sf localhost:8102/actuator/health | grep -q UP && break; sleep 2; done
 fi
+
+EDGE_UPSTREAM=host.docker.internal:8102 EDGE_STRIP_PREFIX=/api/catalog edge_up || fail "edge yeniden başlatılamadı"
 
 status() { curl -s -D - -o /dev/null "$@" | tr -d '\r' | awk -F': ' 'tolower($1)=="x-cache-status"{print $2}'; }
 

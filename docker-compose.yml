@@ -1,5 +1,39 @@
 name: ctp
 
+
+# --- Uygulamalar (--profile apps) ---------------------------------------------------------------
+# Hepsi aynı Dockerfile'dan (MODULE arg) derlenir. Sıra: config-server -> discovery-server -> diğerleri.
+x-app-env: &app-env
+  SPRING_PROFILES_ACTIVE: docker
+  CONFIG_SERVER_URL: http://config-server:8888
+  APP_INTERNAL_TOKEN: ${APP_INTERNAL_TOKEN:-dev-internal-token}
+  APP_TOKEN_SIGNING_KEY: ${APP_TOKEN_SIGNING_KEY:-dev-signing-key-change-me-32-bytes-min}
+  APP_WEBHOOK_SECRET: ${APP_WEBHOOK_SECRET:-dev-webhook-secret}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ticketing}
+  CATALOG_RO_PASSWORD: ${CATALOG_RO_PASSWORD:-catalog_ro}
+
+x-app-depends: &app-depends
+  config-server: { condition: service_healthy }
+  discovery-server: { condition: service_healthy }
+  postgres: { condition: service_healthy }
+  redis-queue: { condition: service_healthy }
+  redis-inventory: { condition: service_healthy }
+  kafka: { condition: service_healthy }
+  kafka-init: { condition: service_completed_successfully }
+
+x-app: &app
+  profiles: [apps]
+  restart: "no"
+  mem_limit: 768m
+  environment: *app-env
+  depends_on: *app-depends
+
+x-app-health: &app-health
+  interval: 5s
+  timeout: 3s
+  retries: 40
+  start_period: 30s
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -142,8 +176,8 @@ services:
     image: nginx:1.27-alpine
     container_name: ctp-edge
     environment:
-      EDGE_UPSTREAM: ${EDGE_UPSTREAM:-host.docker.internal:8102}
-      EDGE_STRIP_PREFIX: ${EDGE_STRIP_PREFIX-/api/catalog}
+      EDGE_UPSTREAM: ${EDGE_UPSTREAM:-api-gateway:8100}
+      EDGE_STRIP_PREFIX: ${EDGE_STRIP_PREFIX-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -155,6 +189,123 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  config-server:
+    <<: *app
+    build: { context: ., args: { MODULE: config-server } }
+    image: ctp/config-server
+    container_name: ctp-config-server
+    ports:
+      - "${CONFIG_SERVER_PORT:-8888}:8888"
+    environment:
+      CONFIG_REPO_PATH: /config-repo
+    volumes:
+      - ./config-repo:/config-repo:ro
+    depends_on: {}
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8888/actuator/health/readiness | grep -q UP"]
+
+  discovery-server:
+    <<: *app
+    build: { context: ., args: { MODULE: discovery-server } }
+    image: ctp/discovery-server
+    container_name: ctp-discovery-server
+    ports:
+      - "${DISCOVERY_PORT:-8761}:8761"
+    environment: {}
+    depends_on: {}
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8761/actuator/health/readiness | grep -q UP"]
+
+  api-gateway:
+    <<: *app
+    build: { context: ., args: { MODULE: api-gateway } }
+    image: ctp/api-gateway
+    container_name: ctp-api-gateway
+    ports:
+      - "${API_GATEWAY_PORT:-8100}:8100"
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8100/actuator/health/readiness | grep -q UP"]
+
+  queue-service:
+    <<: *app
+    build: { context: ., args: { MODULE: queue-service } }
+    image: ctp/queue-service
+    container_name: ctp-queue-service
+    ports:
+      - "${QUEUE_SERVICE_PORT:-8101}:8101"
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8101/actuator/health/readiness | grep -q UP"]
+
+  catalog-service:
+    <<: *app
+    build: { context: ., args: { MODULE: catalog-service } }
+    image: ctp/catalog-service
+    container_name: ctp-catalog-service
+    ports:
+      - "${CATALOG_SERVICE_PORT:-8102}:8102"
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8102/actuator/health/readiness | grep -q UP"]
+
+  booking-service:
+    <<: *app
+    build: { context: ., args: { MODULE: booking-service } }
+    image: ctp/booking-service
+    container_name: ctp-booking-service
+    ports:
+      - "${BOOKING_SERVICE_PORT:-8103}:8103"
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8103/actuator/health/readiness | grep -q UP"]
+
+  payment-service:
+    <<: *app
+    build: { context: ., args: { MODULE: payment-service } }
+    image: ctp/payment-service
+    container_name: ctp-payment-service
+    ports:
+      - "${PAYMENT_SERVICE_PORT:-8104}:8104"
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8104/actuator/health/readiness | grep -q UP"]
+
+  notification-service:
+    <<: *app
+    build: { context: ., args: { MODULE: notification-service } }
+    image: ctp/notification-service
+    container_name: ctp-notification-service
+    ports:
+      - "${NOTIFICATION_SERVICE_PORT:-8105}:8105"
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8105/actuator/health/readiness | grep -q UP"]
+
+  invoice-service:
+    <<: *app
+    build: { context: ., args: { MODULE: invoice-service } }
+    image: ctp/invoice-service
+    container_name: ctp-invoice-service
+    ports:
+      - "${INVOICE_SERVICE_PORT:-8106}:8106"
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8106/actuator/health/readiness | grep -q UP"]
+
+  reporting-service:
+    <<: *app
+    build: { context: ., args: { MODULE: reporting-service } }
+    image: ctp/reporting-service
+    container_name: ctp-reporting-service
+    ports:
+      - "${REPORTING_SERVICE_PORT:-8107}:8107"
+    healthcheck:
+      <<: *app-health
+      test: ["CMD-SHELL", "curl -sf http://localhost:8107/actuator/health/readiness | grep -q UP"]
 
 volumes:
   pgdata:

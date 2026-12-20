@@ -31,9 +31,32 @@ Sonraki adımlar (ilgili task'lar bitince çalışır): `make seed`, `make platf
 | Kafka UI | `ctp-kafka-ui` | 8089 | `kafka-ui:8080` | http://localhost:8089 |
 | RedisInsight | `ctp-redisinsight` | 5540 | `redisinsight:5540` | http://localhost:5540 |
 | Adminer | `ctp-adminer` | 8081 | `adminer:8080` | http://localhost:8081 |
-| edge (nginx, CDN emülasyonu) | `ctp-edge` | 8080 | `edge:80` | http://localhost:8080 |
+| edge (nginx, CDN emülasyonu; upstream `api-gateway:8100`) | `ctp-edge` | 8080 | `edge:80` | http://localhost:8080 |
+| config-server (`--profile apps`) | `ctp-config-server` | 8888 | `config-server:8888` | http://localhost:8888/application/default |
+| discovery-server / Eureka (`--profile apps`) | `ctp-discovery-server` | 8761 | `discovery-server:8761` | http://localhost:8761 |
+| api-gateway (`--profile apps`) | `ctp-api-gateway` | 8100 | `api-gateway:8100` | edge üzerinden: http://localhost:8080/api/... |
+| queue-service (`--profile apps`) | `ctp-queue-service` | 8101 | `queue-service:8101` | `/internal/**` yalnızca doğrudan, `X-Internal-Token` ile |
+| catalog-service (`--profile apps`) | `ctp-catalog-service` | 8102 | `catalog-service:8102` | |
+| booking-service (`--profile apps`) | `ctp-booking-service` | 8103 | `booking-service:8103` | |
+| payment-service (`--profile apps`) | `ctp-payment-service` | 8104 | `payment-service:8104` | |
+| notification-service (`--profile apps`) | `ctp-notification-service` | 8105 | `notification-service:8105` | |
+| invoice-service (`--profile apps`) | `ctp-invoice-service` | 8106 | `invoice-service:8106` | |
+| reporting-service (`--profile apps`) | `ctp-reporting-service` | 8107 | `reporting-service:8107` | |
 
-Host portu doluysa `.env` içindeki `*_PORT` değişkenini değiştir.
+Host portu doluysa `.env` içindeki `*_PORT` değişkenini değiştir. Uygulama portlarının ayarı: `CONFIG_SERVER_PORT`, `DISCOVERY_PORT`,
+`API_GATEWAY_PORT`, `QUEUE_SERVICE_PORT`, `CATALOG_SERVICE_PORT`, `BOOKING_SERVICE_PORT`, `PAYMENT_SERVICE_PORT`, `NOTIFICATION_SERVICE_PORT`,
+`INVOICE_SERVICE_PORT`, `REPORTING_SERVICE_PORT`.
+
+### Uygulamaları container'da çalıştırma
+
+```bash
+docker compose --profile apps up -d --build --wait   # config-server + discovery-server önce, sonra tüm servisler (healthy olana kadar bekler)
+make seed && make e2e                                # etkinliği seed et, edge (8080) üzerinden uçtan uca mutlu yol
+```
+
+Tüm uygulamalar tek `Dockerfile`'dan (`--build-arg MODULE=<modül>`) derlenir, `docker` Spring profiliyle container-içi adresleri kullanır.
+Config Server `./config-repo` dizinini salt-okunur bağlar. Host'ta çalıştırmak için `make local-up`; bu durumda edge'i host'taki gateway'e
+çevirmek için `EDGE_UPSTREAM=host.docker.internal:8100 docker compose up -d --force-recreate edge`.
 
 ## Kimlik bilgileri (dev)
 

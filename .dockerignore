@@ -1,0 +1,9 @@
+.git
+.gradle
+.idea
+.run
+**/build
+.env
+*.md
+docs
+loadtest
