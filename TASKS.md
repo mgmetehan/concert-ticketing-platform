@@ -72,7 +72,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `discovery-server/`, `config-repo/application.yml`.
 - **Verify:** `./gradlew :discovery-server:test --tests '*DiscoveryServerIT'`: context ayağa kalkar, `GET /eureka/apps` 200 döner ve `Accept: application/json` ile JSON verir.
 
-- [ ] **T07: Servislerin Config ve Eureka istemcisi olması, yerel çalıştırma**
+- [x] **T07: Servislerin Config ve Eureka istemcisi olması, yerel çalıştırma**
 - **Amaç:** Her uygulama modülü config'i Config Server'dan alsın, Eureka'ya kaydolsun. Testler bu ikisinden bağımsız kalsın.
 - **Yapılacaklar:**
   - Tüm uygulama modüllerine `spring-cloud-starter-config`, `spring-cloud-starter-netflix-eureka-client`, `spring-cloud-starter-loadbalancer` (gateway dahil) bağımlılıkları. Modülün yerel `application.yml`'i yalnızca şunları taşır: `spring.application.name`, `spring.config.import=configserver:${CONFIG_SERVER_URL:http://localhost:8888}`, `spring.cloud.config.fail-fast=true` ve retry ayarı (5 deneme, 1 sn başlangıç, 2x). Retry için gereken bağımlılığı ekle. Config Server yokken uygulamanın hata ile çıkması beklenen davranıştır.

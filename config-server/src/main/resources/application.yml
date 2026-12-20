@@ -3,7 +3,7 @@ spring:
   application:
     name: config-server
   profiles:
-    active: native
+    include: native
   threads:
     virtual:
       enabled: true

@@ -1,13 +1,19 @@
+# Yerel ayarlar yalnızca kimlik, config import ve retry; gerisi config-repo/ içindedir (CLAUDE.md §4.13).
 spring:
   application:
     name: queue-service
-  threads:
-    virtual:
-      enabled: true
-server:
-  port: 8101
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
+---
+# test profilinde config import hiç yüklenmez (profile dosyası import'u geri alamaz)
+spring:
+  config:
+    activate:
+      on-profile: "!test"
+    import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        enabled: true
+        max-attempts: 5
+        initial-interval: 1000
+        multiplier: 2

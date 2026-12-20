@@ -18,3 +18,10 @@ check postgres        docker exec ctp-postgres pg_isready -U "$USER_DB" -d postg
 check redis-queue     docker exec ctp-redis-queue redis-cli ping
 check redis-inventory docker exec ctp-redis-inventory redis-cli ping
 check kafka           docker exec ctp-kafka /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092
+
+# --platform: config-server (8888) ve discovery-server (8761) health
+if [ "${1:-}" = "--platform" ]; then
+  for pair in config-server:8888 discovery-server:8761; do
+    check "${pair%%:*}" sh -c "curl -sf http://localhost:${pair##*:}/actuator/health | grep -q '\"status\":\"UP\"'"
+  done
+fi

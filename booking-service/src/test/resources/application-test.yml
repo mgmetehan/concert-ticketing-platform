@@ -1,0 +1,8 @@
+# Testler Config Server ve Eureka olmadan koşar (config import ana application.yml'de test profilinde kapalıdır).
+spring:
+  cloud:
+    config:
+      enabled: false
+eureka:
+  client:
+    enabled: false

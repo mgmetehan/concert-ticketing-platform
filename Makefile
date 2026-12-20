@@ -1,4 +1,4 @@
-.PHONY: up down reset ps logs wait-infra psql build test seed invariants e2e chaos load run
+.PHONY: up down reset ps logs wait-infra psql build test seed invariants e2e chaos load run platform-up local-up local-down local-status
 
 COMPOSE ?= docker compose
 PSQL = docker exec -i ctp-postgres psql -U ticketing -d booking_db
@@ -48,6 +48,22 @@ load:
 	$(COMPOSE) --profile loadtest run --rm k6
 
 # host'ta tek uygulama: make run SVC=booking-service
-run: wait-infra
+run:
 	@test -n "$(SVC)" || (echo "SVC=<modül> gerekli"; exit 1)
+	@case "$(SVC)" in config-server|discovery-server) ./scripts/wait-for-infra.sh;; *) ./scripts/wait-for-infra.sh --platform;; esac
 	set -a; . ./.env; set +a; ./gradlew :$(SVC):bootRun --args='--spring.profiles.active=local'
+
+PLATFORM = config-server discovery-server
+APPS = api-gateway queue-service catalog-service booking-service payment-service notification-service invoice-service reporting-service
+
+platform-up: wait-infra
+	./scripts/local-run.sh start $(PLATFORM)
+
+local-up: platform-up
+	./scripts/local-run.sh start $(APPS)
+
+local-down:
+	./scripts/local-run.sh stop $(APPS) $(PLATFORM)
+
+local-status:
+	./scripts/local-run.sh status $(PLATFORM) $(APPS)
