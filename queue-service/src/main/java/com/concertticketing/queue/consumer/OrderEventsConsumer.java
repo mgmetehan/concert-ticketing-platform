@@ -2,6 +2,7 @@ package com.concertticketing.queue.consumer;
 
 import com.concertticketing.common.event.EventEnvelope;
 import com.concertticketing.common.event.EventTypes;
+import com.concertticketing.common.event.EventSoldOutEvent;
 import com.concertticketing.common.event.HoldExpiredEvent;
 import com.concertticketing.common.event.HoldReleasedEvent;
 import com.concertticketing.common.event.OrderPaidEvent;
@@ -12,7 +13,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Satın alma sonuçlanınca (ödendi, süre doldu, bırakıldı) kullanıcının aktif oturumunu serbest bırakır. */
+/** Satın alma sonuçlanınca (ödendi, süre doldu, bırakıldı) aktif oturumu serbest bırakır; EventSoldOut'ta kuyruğu kapatır. */
 @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.jobs.enabled", havingValue = "true", matchIfMissing = true)
@@ -37,6 +38,8 @@ public class OrderEventsConsumer {
                 HoldReleasedEvent e = envelope.payloadAs(mapper, HoldReleasedEvent.class);
                 admissionService.release(e.getEventId(), e.getUserId());
             }
+            case EventTypes.EVENT_SOLD_OUT ->
+                    admissionService.markSoldOut(envelope.payloadAs(mapper, EventSoldOutEvent.class).getEventId());
             default -> { }
         }
     }

@@ -38,6 +38,11 @@ public class AdmissionServiceImpl implements AdmissionService {
     }
 
     @Override
+    public void markSoldOut(long eventId) {
+        repository.markSoldOut(eventId);
+    }
+
+    @Override
     public void release(long eventId, String userId) {
         repository.removeActive(eventId, userId);
     }

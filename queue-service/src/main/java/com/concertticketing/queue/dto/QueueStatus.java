@@ -6,5 +6,7 @@ public enum QueueStatus {
     /** Sırada bekliyor; position > 0. */
     WAITING,
     /** Sıra geldi (T24'te accessToken ile birlikte). */
-    ADMITTED
+    ADMITTED,
+    /** Etkinliğin tüm koltukları satıldı; beklemenin anlamı kalmadı. */
+    SOLD_OUT
 }

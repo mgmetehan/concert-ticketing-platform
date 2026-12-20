@@ -46,6 +46,10 @@ public class RedisQueueRepository {
         return "queue:" + eventId;
     }
 
+    public static String soldOutKey(long eventId) {
+        return "soldout:" + eventId;
+    }
+
     public static String servedKey(long eventId) {
         return "served:" + eventId;
     }
@@ -127,6 +131,14 @@ public class RedisQueueRepository {
     public long served(long eventId) {
         String v = redis.opsForValue().get(servedKey(eventId));
         return v == null ? 0 : Long.parseLong(v);
+    }
+
+    public void markSoldOut(long eventId) {
+        redis.opsForValue().set(soldOutKey(eventId), "1");
+    }
+
+    public boolean isSoldOut(long eventId) {
+        return Boolean.TRUE.equals(redis.hasKey(soldOutKey(eventId)));
     }
 
     public long queueSize(long eventId) {

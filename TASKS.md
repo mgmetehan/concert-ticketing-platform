@@ -266,7 +266,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `scripts/chaos/`, `Makefile`.
 - **Verify:** `make chaos` exit 0 ve her senaryo PASS.
 
-- [ ] **T32: Yük ve eşzamanlılık testi**
+- [x] **T32: Yük ve eşzamanlılık testi**
 - **Amaç:** Yerel ölçekte çift satış olmadığını kanıtlamak.
 - **Yapılacaklar:** k6 senaryosu (compose `loadtest` profile'ı): 2.000 koltuklu etkinlik, 5.000 sanal kullanıcı, akış `dev-token`, `join`, poll, `hold`, `pay` (mock sağlayıcı), sold-out'a kadar. Eşikler: invariant ihlali 0, 5xx oranı %1'in altında, hold p95 < 300 ms (yerel, tahmin). Sold-out sonrası kuyruktakiler `SOLD_OUT` görür.
 - **Dokunulacak:** `loadtest/`, `docker-compose.yml`, `Makefile`.

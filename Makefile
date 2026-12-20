@@ -47,7 +47,7 @@ chaos:
 	@for f in scripts/chaos/[0-9]*.sh; do $$f || exit 1; done
 
 load:
-	$(COMPOSE) --profile loadtest run --rm k6
+	./scripts/load.sh
 
 # host'ta tek uygulama: make run SVC=booking-service
 run:

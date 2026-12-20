@@ -70,6 +70,16 @@ Tüm uygulamalar tek `Dockerfile`'dan (`--build-arg MODULE=<modül>`) derlenir, 
 Config Server `./config-repo` dizinini salt-okunur bağlar. Host'ta çalıştırmak için `make local-up`; bu durumda edge'i host'taki gateway'e
 çevirmek için `EDGE_UPSTREAM=host.docker.internal:8100 docker compose up -d --force-recreate edge`.
 
+### Yük testi
+
+```bash
+docker compose --profile apps up -d --wait
+make load        # 2.000 koltuklu yeni etkinlik, 1.500 sanal kullanıcı, ardından make invariants
+```
+
+`make load` önce küçük bir ısınma turu (300 kullanıcı, 300 koltuk), sonra ölçüm turunu koşar. Ölçüm turunda herkes aynı anda gelir: `dev-token`, captcha'lı `join`, poll, doluluk bitmap'inden boş koltuk seçip `hold`, ödeme, `PAID`. Koltuklar bitince kuyruktakiler `SOLD_OUT` görür. Eşikler: 5xx oranı %1'in altında, hold p95 < 300 ms, `SOLD_OUT` görülmüş olmalı, satılan koltuk sayısı koltuk sayısını aşmamalı. Bitişte `make invariants` boş dönmelidir.
+Ölçek `LOAD_VUS` ve `LOAD_SEATS` ile değişir. Brief'teki 5.000 sanal kullanıcı bu makinede (Docker VM 7,6 GB, 8 CPU) sığmadı, ayrıntı ve ölçümler `docs/ASSUMPTIONS.md` içinde (T32).
+
 ## Kimlik bilgileri (dev)
 
 - PostgreSQL: `ticketing` / `ticketing`; veritabanları `booking_db`, `payment_db`, `notification_db`, `invoice_db`, `reporting_db`. Salt-okunur `catalog_ro` / `catalog_ro` (yalnızca `booking_db`).

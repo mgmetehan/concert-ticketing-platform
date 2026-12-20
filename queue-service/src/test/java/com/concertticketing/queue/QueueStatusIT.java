@@ -17,6 +17,22 @@ class QueueStatusIT extends AbstractQueueIT {
     }
 
     @Test
+    void soldOutFlagTurnsEveryPollIntoSoldOutWithoutAccessToken() {
+        String token = join("alice").queueToken();
+        clock.advance(Duration.ofSeconds(40));
+        assertThat(status("alice", token).data().path("status").asText()).isEqualTo("WAITING");
+
+        redis.opsForValue().set(RedisQueueRepository.soldOutKey(eventId), "1"); // booking'in EventSoldOut'u sonrası
+
+        await().atMost(Duration.ofSeconds(6)).untilAsserted(() -> {
+            Resp res = status("alice", token);
+            assertThat(res.status()).isEqualTo(200);
+            assertThat(res.data().path("status").asText()).isEqualTo("SOLD_OUT");
+            assertThat(res.data().path("accessToken").isNull()).isTrue();
+        });
+    }
+
+    @Test
     void duringLotteryWindowStatusIsLotteryWithoutRank() {
         Resp joined = join("alice");
 

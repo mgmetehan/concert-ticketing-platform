@@ -38,6 +38,7 @@ class GatewayIT {
     static final String KEY = "test-signing-key-at-least-32-bytes-long";
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4-alpine").withExposedPorts(6379);
     static final JsonMapper MAPPER = JsonMapper.builder().build();
+    static final java.util.concurrent.atomic.AtomicInteger HITS = new java.util.concurrent.atomic.AtomicInteger();
     static final HttpServer DOWNSTREAM = startDownstream();
 
     static {
@@ -49,6 +50,7 @@ class GatewayIT {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
             server.createContext("/", ex -> {
+                HITS.incrementAndGet();
                 String body = MAPPER.writeValueAsString(Map.of(
                         "path", ex.getRequestURI().getPath(),
                         "userId", String.valueOf(ex.getRequestHeaders().getFirst("X-User-Id")),
@@ -207,9 +209,11 @@ class GatewayIT {
         for (int i = 0; i < 5; i++) {
             assertThat(call("GET", "/api/booking/orders/1", token, ip).status()).isEqualTo(200);
         }
+        int hitsBefore = HITS.get();
         Resp limited = call("GET", "/api/booking/orders/1", token, ip);
 
         assertThat(limited.status()).isEqualTo(429);
+        assertDownstreamNotCalled(hitsBefore); // reddedilen istek hedefe hiç gitmemeli
         assertThat(Long.parseLong(limited.header("Retry-After"))).isPositive();
         assertThat(limited.body().at("/error/code").asText()).isEqualTo("TOO_MANY_REQUESTS");
         // başka kullanıcı etkilenmez
@@ -290,12 +294,19 @@ class GatewayIT {
         String id = REDIS.getContainerId();
         REDIS.getDockerClient().pauseContainerCmd(id).exec();
         try {
+            int hitsBefore = HITS.get();
             Resp res = call("GET", "/api/booking/orders/1", token, ip());
             assertThat(res.status()).isEqualTo(503);
             assertThat(res.header("Retry-After")).isNotNull();
+            assertDownstreamNotCalled(hitsBefore); // fail-closed: istek hedefe iletilmemeli
         } finally {
             REDIS.getDockerClient().unpauseContainerCmd(id).exec();
         }
         assertThat(call("GET", "/api/booking/orders/1", token, ip()).status()).isEqualTo(200);
+    }
+
+    private static void assertDownstreamNotCalled(int hitsBefore) {
+        org.awaitility.Awaitility.await().during(java.time.Duration.ofMillis(500)).atMost(java.time.Duration.ofSeconds(3))
+                .untilAsserted(() -> assertThat(HITS.get()).isEqualTo(hitsBefore));
     }
 }

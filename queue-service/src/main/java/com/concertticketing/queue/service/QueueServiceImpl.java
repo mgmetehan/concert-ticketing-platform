@@ -32,6 +32,7 @@ public class QueueServiceImpl implements QueueService {
 
     private final RedisQueueRepository repository;
     private final ServedCounter served;
+    private final SoldOutFlag soldOut;
     private final TokenSigner signer;
     private final QueueProperties properties;
     private final Clock clock;
@@ -56,6 +57,9 @@ public class QueueServiceImpl implements QueueService {
 
     private QueueTicketDto statusOf(long eventId, String userId, String queueToken) {
         Map<String, Object> claims = verify(queueToken, eventId, userId);
+        if (soldOut.isSoldOut(eventId)) {
+            return new QueueTicketDto(QueueStatus.SOLD_OUT, queueToken, null, 0, null);
+        }
         Object rank = claims.get(CLAIM_RANK);
         if (rank instanceof Number n) {
             return waitingOrAdmitted(eventId, userId, n.longValue(), queueToken);

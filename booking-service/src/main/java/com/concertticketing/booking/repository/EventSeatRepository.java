@@ -30,6 +30,11 @@ public interface EventSeatRepository extends JpaRepository<EventSeat, EventSeatI
     int holdSeats(@Param("eventId") long eventId, @Param("seatIds") Collection<Long> seatIds,
                   @Param("orderId") long orderId, @Param("ttlSeconds") int ttlSeconds);
 
+    /** Etkinlikte SOLD olmayan (boş ya da tutulan) en az bir koltuk var mı. */
+    @Query(value = "select exists(select 1 from event_seats where event_id = :eventId and status <> 'SOLD')",
+            nativeQuery = true)
+    boolean existsUnsold(@Param("eventId") long eventId);
+
     /** Siparişin HELD koltuklarını SOLD yapar. @return güncellenen satır sayısı */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """

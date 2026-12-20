@@ -191,4 +191,33 @@ class PaymentFinalizationIT extends AbstractIntegrationTest {
         assertThat(count("select count(*) from outbox where event_type = 'HoldExpired' and aggregate_id = ?",
                 String.valueOf(orderId))).isEqualTo(1);
     }
+
+    private int soldOutEvents() {
+        return jdbc.queryForObject("select count(*) from outbox where event_type = 'EventSoldOut' "
+                + "and aggregate_id = ?", Integer.class, String.valueOf(eventId));
+    }
+
+    @Test
+    void lastSoldSeatAnnouncesSoldOutButEarlierOnesDoNot() {
+        // 10 koltuklu etkinlik: ilk 9 koltuk 3 order'da satılır, sonuncusu en son
+        for (int i = 0; i < 3; i++) {
+            long orderId = pendingOrder("u" + i + "-" + eventId, seats.subList(i * 3, i * 3 + 3));
+            finalization.handle(succeeded(orderId));
+        }
+        assertThat(soldOutEvents()).isZero();
+
+        long last = pendingOrder("last-" + eventId, seats.subList(9, 10));
+        finalization.handle(succeeded(last));
+
+        assertThat(soldOutEvents()).isEqualTo(1);
+    }
+
+    @Test
+    void heldSeatsKeepTheEventOnSale() {
+        pendingOrder("held-" + eventId, seats.subList(0, 1)); // ödenmedi: HELD/PAYMENT_PENDING kalır
+        long paid = pendingOrder("paid-" + eventId, seats.subList(1, 2));
+        finalization.handle(succeeded(paid));
+
+        assertThat(soldOutEvents()).isZero();
+    }
 }

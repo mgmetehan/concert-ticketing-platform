@@ -42,6 +42,7 @@ public class PaymentFinalizationServiceImpl implements PaymentFinalizationServic
     private final ProcessedMessageRepository processedMessages;
     private final RedisSeatInventoryRepository inventory;
     private final OutboxWriter outbox;
+    private final SoldOutService soldOut;
     private final JsonMapper mapper;
     private final Clock clock;
 
@@ -77,6 +78,7 @@ public class PaymentFinalizationServiceImpl implements PaymentFinalizationServic
                     new OrderPaidEvent(orderId, order.getEventId(), order.getUserId(), order.getContactEmail(),
                             seatIds, order.getTotalCents(), clock.instant()));
             afterCommit(() -> inventory.markSold(order.getEventId(), seatIds));
+            afterCommit(() -> soldOut.announceIfSoldOut(order.getEventId()));
             return;
         }
         OrderStatus status = orderRepository.findById(orderId).map(Order::getStatus).orElse(null);
@@ -111,7 +113,7 @@ public class PaymentFinalizationServiceImpl implements PaymentFinalizationServic
         // başka durumdaki order'a gelen başarısızlık yok sayılır
     }
 
-    /** Redis yalnızca hızlandırıcı: PG commit'inden sonra çalışır, hatası veriyi bozmaz (rebuild düzeltir). */
+    /** PG commit'inden sonra çalışır, hatası veriyi bozmaz (Redis: rebuild düzeltir; sold-out: sonraki ödeme yeniden dener). */
     private void afterCommit(Runnable redisAction) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
@@ -119,7 +121,7 @@ public class PaymentFinalizationServiceImpl implements PaymentFinalizationServic
                 try {
                     redisAction.run();
                 } catch (RuntimeException e) {
-                    log.warn("Redis update after commit failed: {}", e.toString());
+                    log.warn("Post-commit action failed: {}", e.toString());
                 }
             }
         });

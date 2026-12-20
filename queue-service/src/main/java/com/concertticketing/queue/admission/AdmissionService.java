@@ -12,4 +12,7 @@ public interface AdmissionService {
 
     /** Ödeme/iptal/süre dolumunda kullanıcının aktif oturumunu serbest bırakır. */
     void release(long eventId, String userId);
+
+    /** Etkinlik tükendi: bekleyenler SOLD_OUT görür. İdempotent. */
+    void markSoldOut(long eventId);
 }

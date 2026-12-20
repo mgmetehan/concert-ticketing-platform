@@ -7,6 +7,7 @@ import com.concertticketing.gateway.config.GatewayProperties.Bucket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -39,20 +40,32 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
 
     private record Verdict(boolean allowed, long retryAfterSeconds) { }
 
+    /** Redis erişilemedi: istek geçirilmez (fail-closed). */
+    private static final Verdict UNAVAILABLE = new Verdict(false, -1);
+
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        // Reddetme Mono<Void> döndürür ve boş tamamlanır; zinciri o boşluğa bağlamayız, yoksa reddedilen istek de iletilir.
         return Flux.fromIterable(limits(exchange))
                 .concatMap(this::consume)
                 .filter(v -> !v.allowed())
                 .next()
-                .flatMap(denied -> errors.reject(exchange, ErrorCode.TOO_MANY_REQUESTS, "Too many requests",
-                        Map.of("Retry-After", String.valueOf(Math.max(1, denied.retryAfterSeconds())))))
                 .onErrorResume(DataAccessException.class, e -> {
                     log.warn("Rate limit store unavailable, failing closed: {}", e.toString());
-                    return errors.reject(exchange, ErrorCode.SERVICE_UNAVAILABLE, "Service temporarily unavailable",
-                            Map.of("Retry-After", "5"));
+                    return Mono.just(UNAVAILABLE);
                 })
-                .switchIfEmpty(Mono.defer(() -> chain.filter(exchange)));
+                .map(Optional::of)
+                .defaultIfEmpty(Optional.empty())
+                .flatMap(denied -> denied.map(v -> reject(exchange, v)).orElseGet(() -> chain.filter(exchange)));
+    }
+
+    private Mono<Void> reject(ServerWebExchange exchange, Verdict denied) {
+        if (denied == UNAVAILABLE) {
+            return errors.reject(exchange, ErrorCode.SERVICE_UNAVAILABLE, "Service temporarily unavailable",
+                    Map.of("Retry-After", "5"));
+        }
+        return errors.reject(exchange, ErrorCode.TOO_MANY_REQUESTS, "Too many requests",
+                Map.of("Retry-After", String.valueOf(Math.max(1, denied.retryAfterSeconds()))));
     }
 
     private List<Limit> limits(ServerWebExchange exchange) {
