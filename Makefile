@@ -32,7 +32,8 @@ test:
 	./gradlew test
 
 seed:
-	@echo "seed: T09'da bağlanacak"; exit 1
+	@./scripts/wait-for-infra.sh --platform
+	set -a; . ./.env; set +a; ./gradlew :booking-service:bootRun --args='--spring.profiles.active=local --seed.exit-after-run=true --server.port=0 --eureka.client.enabled=false'
 
 # çıktı boş olmalı
 invariants:

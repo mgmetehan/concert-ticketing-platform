@@ -20,3 +20,8 @@ app:
     internal-token: ${APP_INTERNAL_TOKEN}
     access-token:
       enabled: false
+
+# local profilinde SeedRunner'ı besler (test ve demo için küçültülebilir)
+seed:
+  event:
+    seat-count: 50000

@@ -89,7 +89,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `booking-service/src/main/resources/db/migration/`, `booking-service/.../entity`, `.../repository`.
 - **Verify:** `./gradlew :booking-service:test --tests '*SchemaConstraintsIT'`. Testler: (1) aynı `(event_id, seat_id)` için ikinci `tickets` insert'i ihlal verir. (2) kullanıcı başına ikinci aktif (`HELD`, `PAYMENT_PENDING`) order ihlal verir. (3) `status='AVAILABLE'` iken `order_id` dolu olması `CHECK` ihlali verir. (4) tekrarlanan `idempotency_key` ihlal verir.
 
-- [ ] **T09: Seed verisi**
+- [x] **T09: Seed verisi**
 - **Amaç:** 50.000 koltuklu gerçekçi etkinlik verisi.
 - **Yapılacaklar:** `local` profilinde idempotent `SeedRunner`: 1 venue, 50.000 koltuk (50 section × 20 sıra × 50 koltuk), 5 fiyat kademesi, 1 etkinlik. `event_seats` tek `INSERT ... SELECT generate_series` ile yazılır. `seed.event.seat-count` ve `seed.event.sale-starts-at` property'leri test ve demo için küçük/yakın etkinlik üretir. `make seed` hedefini bağla.
 - **Dokunulacak:** `booking-service/.../seed`, `Makefile`.
