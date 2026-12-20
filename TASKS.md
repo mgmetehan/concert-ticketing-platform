@@ -109,7 +109,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 
 ## Faz 2: Çekirdek, koltuk hold'u
 
-- [ ] **T12: Redis envanter katmanı (Lua)**
+- [x] **T12: Redis envanter katmanı (Lua)**
 - **Amaç:** Atomik, all-or-nothing hold.
 - **Yapılacaklar:** `RedisSeatInventoryRepository` (`redis-inventory`'ye bağlı). Lua script'leri `src/main/resources/lua/` altında: `try_hold` (tüm anahtarları kontrol et, hepsi boşsa hepsini `holdId` ile `PX` yazar, biri doluysa hiç yazmaz ve çakışan `seatId` listesini döner, aynı `holdId` tekrarında OK döner), `confirm_hold` (TTL'i uzatır), `release` (yalnızca değeri `holdId` ise siler), `mark_sold` (TTL'siz `SOLD`). Anahtar: `seat:{eventId}:{seatId}`.
 - **Dokunulacak:** `booking-service/.../repository/redis`, `.../resources/lua`.
