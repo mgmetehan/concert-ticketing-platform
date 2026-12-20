@@ -101,7 +101,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `catalog-service/`.
 - **Verify:** `./gradlew :catalog-service:test`. IT: seatmap yanıtı 50.000 koltuk içerir, header'larda `immutable` vardır, `catalog_ro` ile yazma denemesi başarısız olur.
 
-- [ ] **T11: `edge` (CDN emülasyonu)**
+- [x] **T11: `edge` (CDN emülasyonu)**
 - **Amaç:** Statik içeriğin origin'e inmemesi.
 - **Yapılacaklar:** `edge` adında nginx container'ı (host portu 8080). `proxy_cache` ile `Cache-Control` değerine uyar, `proxy_cache_lock on`, `X-Cache-Status` header'ı ekler. `/api/queue/**`, `/api/booking/**`, `/api/payments/**` cache'lenmez. Şimdilik upstream `catalog-service`. `scripts/verify-edge.sh` yaz.
 - **Dokunulacak:** `docker-compose.yml`, `infra/edge/nginx.conf`, `scripts/verify-edge.sh`.

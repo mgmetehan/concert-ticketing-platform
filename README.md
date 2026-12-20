@@ -31,6 +31,7 @@ Sonraki adımlar (ilgili task'lar bitince çalışır): `make seed`, `make platf
 | Kafka UI | `ctp-kafka-ui` | 8089 | `kafka-ui:8080` | http://localhost:8089 |
 | RedisInsight | `ctp-redisinsight` | 5540 | `redisinsight:5540` | http://localhost:5540 |
 | Adminer | `ctp-adminer` | 8081 | `adminer:8080` | http://localhost:8081 |
+| edge (nginx, CDN emülasyonu) | `ctp-edge` | 8080 | `edge:80` | http://localhost:8080 |
 
 Host portu doluysa `.env` içindeki `*_PORT` değişkenini değiştir.
 
