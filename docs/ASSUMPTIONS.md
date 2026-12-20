@@ -14,6 +14,7 @@ Her varsayım tek cümle.
 - Config import ana `application.yml`'de `on-profile: "!test"` belgesindedir; `application-test.yml` ile `spring.config.import` boşaltmak import'u engellemediği için (profil dosyaları sonra yüklenir) böyle yapıldı.
 - Booking smoke test (`BookingServiceApplicationTest`) kaldırıldı: context artık PostgreSQL ister, `AbstractIntegrationTest` tabanlı IT'ler context yüklemesini zaten kapsar.
 - Entity'lerde yalnızca Seat/Event→Venue ve Ticket→Order ilişkileri `LAZY` ManyToOne'dur; `event_seats.order_id` ve `orders.event_id` düz id kolonudur (CAS sorguları ve 50.000 satırlık okumalar için).
+- Catalog controller yolları servis içi `/events/...` (gateway/edge `/api/catalog` önekini keser); seatmap zarfsız ham JSON döner (CDN statik içeriği), event detayı `ApiResponse` zarfındadır.
 
 ## Gözlemler
 

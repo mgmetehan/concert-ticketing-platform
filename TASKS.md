@@ -95,7 +95,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `booking-service/.../seed`, `Makefile`.
 - **Verify:** `make seed` sonrası `make psql` içinde `select count(*) from event_seats where event_id=1` = 50000. Ikinci çalıştırma sayıyı değiştirmez. Seed 30 sn'den kısa sürer.
 
-- [ ] **T10: `catalog-service`**
+- [x] **T10: `catalog-service`**
 - **Amaç:** Statik içeriğin CDN'e uygun servis edilmesi.
 - **Yapılacaklar:** `GET /events/{id}` (sanatçı bilgisi), `GET /events/{id}/seatmap?v={mapVersion}` (statik geometri JSON'u). Seatmap yanıtı `ETag` ve `Cache-Control: public, max-age=31536000, immutable` taşır. Servis `booking_db`'yi yalnızca `catalog_ro` kullanıcısıyla okur (prod'da read replica).
 - **Dokunulacak:** `catalog-service/`.

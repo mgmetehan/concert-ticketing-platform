@@ -1,7 +1,13 @@
 server:
   port: 8102
 spring:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
   datasource:
+    hikari:
+      read-only: true
     url: ${infra.postgres.url}/booking_db
     username: catalog_ro
     password: ${CATALOG_RO_PASSWORD}
