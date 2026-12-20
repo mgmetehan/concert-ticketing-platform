@@ -17,6 +17,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByUserIdAndIdempotencyKey(String userId, String idempotencyKey);
 
+    /** Kullanıcının bu etkinlikte statülerdeki order'lardaki toplam koltuğu (hesap başına sınır için). */
+    @Query("select coalesce(sum(o.seatCount), 0) from Order o where o.userId = :userId and o.eventId = :eventId and o.status in :statuses")
+    long sumSeatCount(@Param("userId") String userId, @Param("eventId") Long eventId,
+                      @Param("statuses") Collection<OrderStatus> statuses);
+
     Optional<Order> findFirstByUserIdAndEventIdAndStatusIn(String userId, Long eventId, Collection<OrderStatus> statuses);
 
     /** State machine geçişi (CAS): yalnızca beklenen durumdaysa geçer. @return 1 geçti, 0 geçmedi */

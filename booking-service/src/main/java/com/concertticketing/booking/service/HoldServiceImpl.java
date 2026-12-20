@@ -35,6 +35,9 @@ public class HoldServiceImpl implements HoldService {
 
     private static final String IDEMPOTENCY_CONSTRAINT = "uq_orders_user_idempotency";
     private static final Set<OrderStatus> ACTIVE = Set.of(OrderStatus.HELD, OrderStatus.PAYMENT_PENDING);
+    /** Hesap başına koltuk sınırına sayılan order'lar: aktif ve ödenmiş (CLAUDE.md §4.11). */
+    private static final Set<OrderStatus> COUNTED = Set.of(OrderStatus.HELD, OrderStatus.PAYMENT_PENDING,
+            OrderStatus.PAID);
 
     private final OrderRepository orderRepository;
     private final EventRepository eventRepository;
@@ -57,6 +60,12 @@ public class HoldServiceImpl implements HoldService {
             throw new NotFoundException("Event not found: " + eventId);
         }
         lifecycle.expireStaleHeldOrders(userId, eventId);
+        long owned = orderRepository.sumSeatCount(userId, eventId, COUNTED);
+        if (owned + seatIds.size() > properties.getMaxSeatsPerOrder()) {
+            throw new ValidationException("At most " + properties.getMaxSeatsPerOrder()
+                    + " seats per account for this event (already holding or owning " + owned + ")");
+        }
+
         orderRepository.findFirstByUserIdAndEventIdAndStatusIn(userId, eventId, ACTIVE).ifPresent(o -> {
             throw new ConflictException("User already has an active order for this event",
                     Map.of("orderId", o.getId()));

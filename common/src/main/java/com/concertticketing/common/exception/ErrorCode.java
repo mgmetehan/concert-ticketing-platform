@@ -11,6 +11,7 @@ public enum ErrorCode {
     CONFLICT(409),
     GONE(410),
     TOO_EARLY(425),
+    TOO_MANY_REQUESTS(429),
     INTERNAL_ERROR(500),
     SERVICE_UNAVAILABLE(503);
 

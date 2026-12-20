@@ -1,6 +1,39 @@
 server:
   port: 8100
 
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Önek (/api/<servis>) kesilir, hedef Eureka adıyla çözülür. /internal/** JwtAuthFilter'da kesilir.
+            - id: catalog
+              uri: lb://catalog-service
+              predicates: [ "Path=/api/catalog/**" ]
+              filters: [ "StripPrefix=2" ]
+            - id: queue
+              uri: lb://queue-service
+              predicates: [ "Path=/api/queue/**" ]
+              filters: [ "StripPrefix=2" ]
+            - id: booking
+              uri: lb://booking-service
+              predicates: [ "Path=/api/booking/**" ]
+              filters: [ "StripPrefix=2" ]
+            - id: payments
+              uri: lb://payment-service
+              predicates: [ "Path=/api/payments/**" ]
+              filters: [ "StripPrefix=2" ]
+
 app:
+  external:
+    captcha:
+      mode: mock
+  gateway:
+    dev-token-minutes: 60
+    rate-limit:
+      user: { capacity: 20, refill-per-second: 10 }
+      ip: { capacity: 100, refill-per-second: 50 }
+      device: { capacity: 30, refill-per-second: 15 }
   security:
     token-signing-key: ${APP_TOKEN_SIGNING_KEY}

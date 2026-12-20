@@ -214,7 +214,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `queue-service/.../admission`, `booking-service/.../security`.
 - **Verify:** `./gradlew :queue-service:test --tests '*AdmissionIT' :booking-service:test --tests '*AccessTokenIT'`. Testler: 1.000 kullanıcı ve `cap=50` ile `active` hiçbir an 50'yi aşmaz. Pause `served`'ı durdurur. Hayalet kullanıcının hakkı düşer. `redis-queue` durursa status 503 döner ve `served` ilerlemez (fail-closed). Token'sız hold isteği 401 alır.
 
-- [ ] **T25: `api-gateway` ve kötüye kullanım koruması**
+- [x] **T25: `api-gateway` ve kötüye kullanım koruması**
 - **Amaç:** Tek giriş noktası, kimlik ve rate limit.
 - **Yapılacaklar:**
   - Spring Cloud Gateway rotaları (`config-repo/api-gateway.yml` içinde, hedefler Eureka adıyla `lb://catalog-service` gibi): `/api/catalog/**`, `/api/queue/**`, `/api/booking/**`, `/api/payments/**`.
