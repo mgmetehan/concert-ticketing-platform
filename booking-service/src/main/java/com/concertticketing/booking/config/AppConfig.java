@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@EnableConfigurationProperties(SeedProperties.class)
+@EnableConfigurationProperties({SeedProperties.class, BookingProperties.class})
 public class AppConfig {
 
     @Bean

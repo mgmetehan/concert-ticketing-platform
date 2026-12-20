@@ -15,6 +15,9 @@ Her varsayım tek cümle.
 - Booking smoke test (`BookingServiceApplicationTest`) kaldırıldı: context artık PostgreSQL ister, `AbstractIntegrationTest` tabanlı IT'ler context yüklemesini zaten kapsar.
 - Entity'lerde yalnızca Seat/Event→Venue ve Ticket→Order ilişkileri `LAZY` ManyToOne'dur; `event_seats.order_id` ve `orders.event_id` düz id kolonudur (CAS sorguları ve 50.000 satırlık okumalar için).
 - Catalog controller yolları servis içi `/events/...` (gateway/edge `/api/catalog` önekini keser); seatmap zarfsız ham JSON döner (CDN statik içeriği), event detayı `ApiResponse` zarfındadır.
+- Redis `holdId` = `userId:Idempotency-Key` (order id Redis yazımından sonra belli olduğu için); aynı anahtarla gelen tekrar istek, farklı koltuk istese bile mevcut order'ı döner (201 yeni, 200 tekrar).
+- Kullanıcının süresi dolmuş ama süpürülmemiş HELD order'ı, yeni hold isteğinde hemen EXPIRED yapılır (kısmi UNIQUE yüzünden); sweeper (T15) aynı `OrderLifecycleService.expireHeldOrder` yolunu kullanır.
+- `GlobalExceptionHandler` `ResponseEntityExceptionHandler`'dan türer: Spring MVC hataları (404, 405, 400...) durum kodunu koruyarak `ApiResponse` zarfına girer.
 
 ## Gözlemler
 

@@ -40,6 +40,10 @@ class GlobalExceptionHandlerTest {
             throw new UnauthorizedException("no token");
         }
 
+        @org.springframework.web.bind.annotation.PostMapping("/post-only")
+        void postOnly() {
+        }
+
         @GetMapping("/crash")
         void crash() {
             throw new IllegalStateException("secret internals");
@@ -70,6 +74,14 @@ class GlobalExceptionHandlerTest {
     @Test
     void unauthorizedIs401() throws Exception {
         mvc.perform(get("/unauthorized")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void springMvcErrorsKeepTheirStatusInsideTheEnvelope() throws Exception {
+        mvc.perform(get("/post-only")).andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.success").value(false));
+        mvc.perform(get("/does-not-exist")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
     }
 
     @Test

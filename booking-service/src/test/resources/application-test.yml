@@ -1,4 +1,5 @@
 # Testler Config Server ve Eureka olmadan koşar (config import ana application.yml'de test profilinde kapalıdır).
+# app.* değerleri üretimde config-repo/booking-service.yml'dedir; testte kısa süreli kopyaları burada.
 spring:
   cloud:
     config:
@@ -10,3 +11,9 @@ spring:
 eureka:
   client:
     enabled: false
+app:
+  max-seats-per-order: 4
+  hold:
+    ttl-seconds: 600
+    redis-grace-seconds: 5
+    provisional-ttl-seconds: 30

@@ -1,7 +1,6 @@
 package com.concertticketing.common.event;
 
 import static com.concertticketing.common.util.Require.notBlank;
-import static com.concertticketing.common.util.Require.notEmpty;
 import static com.concertticketing.common.util.Require.notNull;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -26,6 +25,6 @@ public class HoldExpiredEvent {
         this.orderId = notNull(orderId, "orderId");
         this.eventId = notNull(eventId, "eventId");
         this.userId = notBlank(userId, "userId");
-        this.seatIds = List.copyOf(notEmpty(seatIds, "seatIds"));
+        this.seatIds = List.copyOf(notNull(seatIds, "seatIds"));
     }
 }

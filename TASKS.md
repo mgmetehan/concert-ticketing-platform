@@ -121,7 +121,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `booking-service/.../repository/EventSeatRepository.java`, `.../service`.
 - **Verify:** `./gradlew :booking-service:test --tests '*EventSeatCasIT'`. Testler: 100 thread aynı koltuğa yalnızca PostgreSQL ile denerse 1 kazanan çıkar. Süresi dolmuş hold yeniden alınabilir. 4 koltuktan birinde çakışma olursa dördünde de değişiklik olmaz.
 
-- [ ] **T14: Hold API**
+- [x] **T14: Hold API**
 - **Amaç:** İki katmanı birleştiren hold akışı.
 - **Yapılacaklar:**
   - `POST /events/{eventId}/holds` (gövde: `seatIds`, 1-4), `DELETE /orders/{orderId}/holds`, `GET /orders/{orderId}`.

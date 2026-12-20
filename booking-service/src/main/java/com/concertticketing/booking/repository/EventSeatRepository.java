@@ -2,6 +2,7 @@ package com.concertticketing.booking.repository;
 
 import com.concertticketing.booking.entity.EventSeat;
 import com.concertticketing.booking.entity.EventSeatId;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -55,4 +56,13 @@ public interface EventSeatRepository extends JpaRepository<EventSeat, EventSeatI
              order by seat_id""", nativeQuery = true)
     List<Long> findUnavailableSeatIds(@Param("eventId") long eventId, @Param("seatIds") Collection<Long> seatIds,
                                       @Param("orderId") long orderId);
+
+    @Query("select es.id.seatId from EventSeat es where es.orderId = :orderId order by es.id.seatId")
+    List<Long> findSeatIdsByOrderId(@Param("orderId") Long orderId);
+
+    @Query("select es.priceCents from EventSeat es where es.id.eventId = :eventId and es.id.seatId in :seatIds")
+    List<Integer> findPrices(@Param("eventId") Long eventId, @Param("seatIds") Collection<Long> seatIds);
+
+    @Query("select max(es.holdExpiresAt) from EventSeat es where es.orderId = :orderId")
+    Instant findMaxHoldExpiry(@Param("orderId") Long orderId);
 }
