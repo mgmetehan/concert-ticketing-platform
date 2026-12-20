@@ -7,6 +7,8 @@ app:
     claim-window-seconds: 180
     active-cap: 200
     lottery-window-seconds: 30
+    queue-token-minutes: 240
+    served-cache-ms: 1000
   security:
     internal-token: ${APP_INTERNAL_TOKEN}
     token-signing-key: ${APP_TOKEN_SIGNING_KEY}

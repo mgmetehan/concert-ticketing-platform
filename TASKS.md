@@ -194,7 +194,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 
 ## Faz 4: Waiting room ve geçit
 
-- [ ] **T23: Kuyruk, çekiliş ve sıra**
+- [x] **T23: Kuyruk, çekiliş ve sıra**
 - **Amaç:** Adil sıralama ve O(1) poll.
 - **Yapılacaklar:**
   - `POST /events/{id}/queue/join`: satış başlamadan önce 425 döner. Çekiliş penceresinde (dev 30 sn, prod 5 dk) `ZADD queue:{e} NX <rastgele skor> <userId>` yazar. Pencereden sonra skor geliş zamanı olur (sona eklenir). Aynı kullanıcı tekrar join ederse aynı kayıt döner. Yanıt: HMAC imzalı `queueToken`.

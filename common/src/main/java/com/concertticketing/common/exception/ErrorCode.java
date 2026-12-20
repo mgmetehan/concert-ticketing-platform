@@ -10,7 +10,9 @@ public enum ErrorCode {
     NOT_FOUND(404),
     CONFLICT(409),
     GONE(410),
-    INTERNAL_ERROR(500);
+    TOO_EARLY(425),
+    INTERNAL_ERROR(500),
+    SERVICE_UNAVAILABLE(503);
 
     private final int httpStatus;
 

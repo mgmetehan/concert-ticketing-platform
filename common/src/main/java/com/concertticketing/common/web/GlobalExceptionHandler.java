@@ -66,6 +66,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case 404 -> ErrorCode.NOT_FOUND;
             case 409 -> ErrorCode.CONFLICT;
             case 410 -> ErrorCode.GONE;
+            case 425 -> ErrorCode.TOO_EARLY;
+            case 503 -> ErrorCode.SERVICE_UNAVAILABLE;
             default -> status >= 500 ? ErrorCode.INTERNAL_ERROR : ErrorCode.VALIDATION_ERROR;
         };
     }

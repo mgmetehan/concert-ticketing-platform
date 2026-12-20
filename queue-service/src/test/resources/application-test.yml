@@ -6,3 +6,10 @@ spring:
 eureka:
   client:
     enabled: false
+app:
+  security:
+    internal-token: test-internal-token
+    token-signing-key: test-signing-key-at-least-32-bytes-long
+  queue:
+    lottery-window-seconds: 30
+    served-cache-ms: 2000
