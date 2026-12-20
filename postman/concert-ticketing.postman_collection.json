@@ -1,0 +1,1305 @@
+{
+  "info": {
+    "_postman_id": "f9e63dfe-e821-461f-96ba-ffab8f1f231e",
+    "name": "Concert Ticketing Platform: uçtan uca akış",
+    "description": "Sıra: 0 hazırlık, 1 kimlik, 2 katalog, 3 waiting room, 4 hold, 5 ödeme, 6 ödeme sonrası, 7 güvenlik denetimi, 8 yönetim. 0 → 6 Collection Runner ile baştan sona koşar (3.2 ve 5.3 kendilerini tekrarlar). Önkoşul: `docker compose --profile apps up -d --wait` ve `make seed`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "0. Hazırlık (internal, servis portlarından)",
+      "description": "Akışa başlamadan önce bir kez çalıştırın. Etkinlik 1, `make seed` ile hazır olmalı.",
+      "item": [
+        {
+          "name": "0.1 Satışı aç (queue sale-start, 2 dk önce)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{queueInternal}}/internal/admin/queue/{{eventId}}/sale-start?at={{saleStartAt}}"
+            },
+            "description": "Satış başlangıcını 2 dakika öncesine ayarlar: çekiliş penceresi (30 sn) kapanmış olur, kuyruk FIFO çalışır. Gateway'den geçmez, X-Internal-Token ister.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('saleStartAt', new Date(Date.now() - 120000).toISOString().replace(/\\.\\d+Z$/, 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.2 Mock ödeme ayarını sıfırla",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentInternal}}/internal/mock/payment/config"
+            },
+            "description": "Önceki hata enjeksiyonlarını temizler (timeout/webhook kaybı yok).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latencyMs\": 0,\n  \"failRate\": 0,\n  \"timeoutRate\": 0,\n  \"dropWebhookRate\": 0,\n  \"duplicateWebhookRate\": 0,\n  \"webhookDelayMs\": 500,\n  \"statusUnknownRate\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Kimlik",
+      "description": "Bu klasördeki istek yeni bir kullanıcı ve JWT üretir; sonraki tüm istekler `{{jwt}}` ile Bearer gönderir.",
+      "item": [
+        {
+          "name": "1.1 JWT al (dev-token)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/dev-token?userId={{userId}}&registered=true"
+            },
+            "description": "IdP mock'u. Yalnızca local/docker profilinde. Her çalıştırmada yeni kullanıcı üretir (userId = alice-<zaman>).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userId', 'alice-' + Date.now());",
+                  "['pollCount'].forEach(k => pm.collectionVariables.set(k, 0));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json().data.token;",
+                  "pm.test('token var', () => pm.expect(t).to.be.a('string'));",
+                  "pm.collectionVariables.set('jwt', t);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Katalog (herkese açık GET)",
+      "description": "",
+      "item": [
+        {
+          "name": "2.1 Etkinlik",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/events/{{eventId}}"
+            },
+            "description": "Etkinlik bilgisi. `mapVersion` bir sonraki istekte kullanılır.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "if (d.mapVersion !== undefined) pm.collectionVariables.set('mapVersion', d.mapVersion);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Koltuk haritası (statik geometri)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/events/{{eventId}}/seatmap?v={{mapVersion}}"
+            },
+            "description": "Ham JSON (zarf yok), hash'li ETag + immutable cache. 50.000 koltuk olduğu için yanıt büyüktür; Postman'de önizleme kapalı tutun.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 ya da 304', () => pm.expect([200, 304]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Doluluk bitmap'i, iki boş koltuk seç",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/events/{{eventId}}/availability"
+            },
+            "description": "Koltuk başına 2 bit (0 boş, 1 tutuluyor, 2 satıldı), gzip. Test betiği bitmap'i çözüp rastgele 2 boş koltuğu `seatIds` değişkenine yazar. Koltuk id'si = `seatBase` + indeks (temiz seed'de seatBase=1).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const buf = new Uint8Array(pm.response.stream);",
+                  "const base = Number(pm.collectionVariables.get('seatBase') || 1);",
+                  "const free = [];",
+                  "for (let i = 0; i < buf.length * 4; i++) { if (((buf[i >> 2] >> ((i & 3) * 2)) & 3) === 0) free.push(base + i); }",
+                  "pm.test('boş koltuk var', () => pm.expect(free.length).to.be.above(1));",
+                  "const pick = () => free.splice(Math.floor(Math.random() * free.length), 1)[0];",
+                  "const a = pick(), b = pick();",
+                  "pm.collectionVariables.set('seatIds', a + ',' + b);",
+                  "console.log('seçilen koltuklar', a, b, 'boş:', free.length + 2);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Waiting room (queue-service)",
+      "description": "",
+      "item": [
+        {
+          "name": "3.1 Kuyruğa katıl (captcha'lı)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Captcha-Token",
+                "value": "dev-pass"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/join"
+            },
+            "description": "Captcha stub'ı `dev-pass` kabul eder. İdempotent: ikinci çağrı sırayı değiştirmez. Captcha başlığı yoksa 403 döner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('queueToken', pm.response.json().data.queueToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Sıra durumu (ADMITTED olana kadar tekrar gönderin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Queue-Token",
+                "value": "{{queueToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/status"
+            },
+            "description": "Durumlar: LOTTERY, WAITING, ADMITTED, SOLD_OUT. Her yanıt yeni bir `queueToken` döner (rank gömülü), betik bunu saklar. ADMITTED olunca `accessToken` saklanır. Collection Runner'da kendini en fazla 30 kez tekrarlar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('queueToken', d.queueToken);",
+                  "console.log('durum', d.status, 'sıra', d.position);",
+                  "if (d.status === 'ADMITTED') { pm.collectionVariables.set('accessToken', d.accessToken); pm.collectionVariables.set('pollCount', 0); }",
+                  "else if (d.status !== 'SOLD_OUT') {",
+                  "  const n = Number(pm.collectionVariables.get('pollCount') || 0) + 1;",
+                  "  pm.collectionVariables.set('pollCount', n);",
+                  "  if (n < 30) { postman.setNextRequest(pm.info.requestName); setTimeout(() => {}, 2000); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Koltuk tutma (booking-service)",
+      "description": "",
+      "item": [
+        {
+          "name": "4.1 Hold oluştur (2 koltuk, 10 dk)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Access-Token",
+                "value": "{{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{userId}}-hold-1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/events/{{eventId}}/holds"
+            },
+            "description": "`X-Access-Token` (kuyruktan) ve `Idempotency-Key` zorunlu. Aynı anahtar tekrar gönderilirse 200 ile aynı order döner. Koltuklar başkasındaysa 409, hesap başına 4 koltuk aşılırsa 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seatIds\": [{{seatIds}}],\n  \"contactEmail\": \"{{userId}}@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 ya da 200', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('orderId', d.orderId);",
+                  "console.log('order', d.orderId, d.status, 'süre', d.holdExpiresAt);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Hold'u tekrar gönder (idempotency)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Access-Token",
+                "value": "{{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{userId}}-hold-1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/events/{{eventId}}/holds"
+            },
+            "description": "Aynı `Idempotency-Key`: yeni order oluşmaz, 200 ve aynı orderId döner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seatIds\": [{{seatIds}}],\n  \"contactEmail\": \"{{userId}}@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 (replay)', () => pm.response.to.have.status(200));",
+                  "pm.test('aynı order', () => pm.expect(String(pm.response.json().data.orderId)).to.eql(String(pm.collectionVariables.get('orderId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.3 Order durumu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/orders/{{orderId}}"
+            },
+            "description": "HELD durumunda ve `holdExpiresAt` ile gelir. Yalnızca sahibi görebilir."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('HELD', () => pm.expect(pm.response.json().data.status).to.eql('HELD'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Ödeme (payment-service, mock sağlayıcı)",
+      "description": "",
+      "item": [
+        {
+          "name": "5.1 Ödemeyi başlat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{userId}}-pay-1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/orders/{{orderId}}/payments"
+            },
+            "description": "`Idempotency-Key` zorunlu. 202 döner; mock sağlayıcı ~0,5 sn sonra webhook gönderir. Order HELD → PAYMENT_PENDING → PAID olur."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202', () => pm.response.to.have.status(202));",
+                  "console.log(JSON.stringify(pm.response.json().data));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.2 Çift tıklama (aynı anahtar, tek ödeme)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{userId}}-pay-1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/orders/{{orderId}}/payments"
+            },
+            "description": "Aynı `Idempotency-Key` ile ikinci istek yeni ödeme açmaz, mevcut kaydı döner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.3 Order PAID olana kadar tekrar gönderin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/orders/{{orderId}}"
+            },
+            "description": "Webhook gecikirse ya da kaybolursa bu poll ödeme kontrolünü de tetikler. Betik PAID olana kadar kendini en fazla 30 kez tekrarlar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const s = pm.response.json().data.status;",
+                  "console.log('order durumu', s);",
+                  "if (s !== 'PAID') { const n = Number(pm.collectionVariables.get('pollCount') || 0) + 1; pm.collectionVariables.set('pollCount', n);",
+                  "  if (n < 30) { postman.setNextRequest(pm.info.requestName); setTimeout(() => {}, 1500); } }",
+                  "else { pm.collectionVariables.set('pollCount', 0); pm.test('PAID', () => pm.expect(s).to.eql('PAID')); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Ödeme sonrası asenkron akış (Kafka, birkaç sn)",
+      "description": "Bu servislerin portları gateway'in arkasında değil, doğrudan açıktır (yerelde).",
+      "item": [
+        {
+          "name": "6.1 Fatura (invoice-service)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{invoiceUrl}}/invoices/by-order/{{orderId}}"
+            },
+            "description": "OrderPaid olayından sipariş başına tek fatura üretilir. Henüz gelmediyse 404, birkaç sn sonra tekrar deneyin. Servis portundan doğrudan çağrılır.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.2 Bilet e-postası (mock gönderici)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationInternal}}/internal/mock/emails?orderId={{orderId}}"
+            },
+            "description": "Mock e-posta kutusu: tam bir kayıt beklenir (çift gönderim görünür olsun diye tabloda UNIQUE yok).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "console.log('e-posta sayısı', pm.response.json().data.length);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.3 Satış raporu (reporting-service)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportingUrl}}/reports/sales?eventId={{eventId}}"
+            },
+            "description": "Dakikalık satış toplamları.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Güvenlik denetimleri (beklenen hata kodları)",
+      "description": "",
+      "item": [
+        {
+          "name": "7.1 JWT'siz istek → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/orders/1"
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.2 Captcha'sız join → 403",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/join"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.3 AccessToken'sız hold → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{userId}}-noaccess"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/events/{{eventId}}/holds"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seatIds\": [1]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.4 Internal uç gateway'den geçmez → 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/internal/admin/rebuild-inventory"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.5 Webhook imzasız → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentInternal}}/webhooks/payments"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"eventId\":\"evt_x\",\"providerRef\":\"x\",\"idempotencyKey\":\"x\",\"status\":\"SUCCEEDED\",\"amountCents\":100}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Yönetim ve arıza enjeksiyonu (internal)",
+      "description": "Ana akıştan bağımsız, tek tek çalıştırılır. Collection Runner'da bu klasörü atlayın.",
+      "item": [
+        {
+          "name": "8.1 Kuyruğu duraklat (kill-switch)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{queueInternal}}/internal/admin/queue/{{eventId}}/pause"
+            },
+            "description": "Duraklarken `served` ilerlemez, kimse içeri alınmaz.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.2 Kuyruğu sürdür",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{queueInternal}}/internal/admin/queue/{{eventId}}/resume"
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.3 Redis envanterini PostgreSQL'den yeniden kur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingInternal}}/internal/admin/rebuild-inventory"
+            },
+            "description": "`redis-inventory` kaybolursa (FLUSHALL, restart) HELD/SOLD koltuk anahtarlarını geri yazar.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.4 Mock ödeme ayarını oku",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentInternal}}/internal/mock/payment/config"
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.5 Ödeme timeout + kayıp webhook enjekte et",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentInternal}}/internal/mock/payment/config"
+            },
+            "description": "Sağlayıcı timeout verir ve webhook kaybolur: ödeme PENDING kalır (başarısızlık değil), reconciliation (60 sn, 2 dk, 5 dk) sonucu bulur. İşi bitince 0.2'yi çalıştırıp sıfırlayın.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"timeoutRate\": 1,\n  \"dropWebhookRate\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.6 Mock ödeme istatistikleri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentInternal}}/internal/mock/payment/stats"
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.7 Mock ödeme sıfırla",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentInternal}}/internal/mock/payment/reset"
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.8 Mock e-posta ayarını oku",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationInternal}}/internal/mock/email/config"
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.9 E-posta sağlayıcısını boz (failRate=1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationInternal}}/internal/mock/email/config"
+            },
+            "description": "Bilet yine DB'de durur, e-posta yeniden denemeyle (üstel bekleme, sonra .DLT) gider. Düzeltmek için failRate=0 gönderin.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"failRate\": 1,\n  \"latencyMs\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.10 E-posta sağlayıcısını düzelt (failRate=0)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationInternal}}/internal/mock/email/config"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"failRate\": 0,\n  \"latencyMs\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.11 Ödeme kontrolü tetikle (booking → payment, internal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentInternal}}/internal/payments/by-order/{{orderId}}/check"
+            },
+            "description": "Normalde `GET /orders/{id}` bunu kendisi çağırır. PENDING ödeme için sağlayıcıya sorar.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "8.12 begin-payment (payment → booking, internal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internalToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingInternal}}/internal/orders/{{orderId}}/begin-payment"
+            },
+            "description": "Normalde payment-service çağırır: HELD → PAYMENT_PENDING (hold sayacı durur). Elle denemek için yeni bir HELD order gerekir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "8.13 Webhook (HMAC imzalı)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Signature",
+                "value": "{{webhookSignature}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentInternal}}/webhooks/payments"
+            },
+            "description": "Gövdenin HMAC-SHA256 imzası (hex) `X-Signature` başlığına yazılır (secret: `webhookSecret`). `providerRef`/`idempotencyKey` gerçek bir PENDING ödemeye ait olmalı; aynı `eventId` ikinci kez gelirse 'duplicate' döner. Betik imzayı otomatik hesaplar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"eventId\":\"evt_manual_1\",\"providerRef\":\"prov_REPLACE\",\"idempotencyKey\":\"{{userId}}-pay-1\",\"status\":\"SUCCEEDED\",\"amountCents\":10000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.request.body.raw;",
+                  "pm.collectionVariables.set('webhookSignature', CryptoJS.HmacSHA256(body, pm.collectionVariables.get('webhookSecret')).toString(CryptoJS.enc.Hex));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.14 Hold'u bırak (kullanıcı vazgeçti)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking/orders/{{orderId}}/holds"
+            },
+            "description": "Yalnızca HELD order bırakılabilir (HELD → CANCELLED). PAID order için 409 döner. Denemek için önce yeni kullanıcıyla (1.1) yeni hold alın, ödemeye geçmeyin."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "queueInternal",
+      "value": "http://localhost:8101"
+    },
+    {
+      "key": "bookingInternal",
+      "value": "http://localhost:8103"
+    },
+    {
+      "key": "paymentInternal",
+      "value": "http://localhost:8104"
+    },
+    {
+      "key": "notificationInternal",
+      "value": "http://localhost:8105"
+    },
+    {
+      "key": "invoiceUrl",
+      "value": "http://localhost:8106"
+    },
+    {
+      "key": "reportingUrl",
+      "value": "http://localhost:8107"
+    },
+    {
+      "key": "internalToken",
+      "value": "dev-internal-token"
+    },
+    {
+      "key": "webhookSecret",
+      "value": "dev-webhook-secret"
+    },
+    {
+      "key": "eventId",
+      "value": "1"
+    },
+    {
+      "key": "mapVersion",
+      "value": "1"
+    },
+    {
+      "key": "seatBase",
+      "value": "1"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    },
+    {
+      "key": "queueToken",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "seatIds",
+      "value": "1,2"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "saleStartAt",
+      "value": ""
+    },
+    {
+      "key": "webhookSignature",
+      "value": ""
+    },
+    {
+      "key": "pollCount",
+      "value": "0"
+    }
+  ]
+}
