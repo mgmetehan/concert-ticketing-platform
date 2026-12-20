@@ -8,9 +8,12 @@ infra:
   redis-inventory:
     host: redis-inventory
     port: 6379
-  eureka:
-    url: http://discovery-server:8761/eureka
 
 spring:
   kafka:
     bootstrap-servers: kafka:9092
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-server:8761/eureka

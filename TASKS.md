@@ -63,7 +63,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `config-server/`, `config-repo/`, `.env.example`, `scripts/check-config-repo.sh`.
 - **Verify:** `./gradlew :config-server:test --tests '*ConfigServerIT'`. Test: `/booking-service/local` yanıtı `server.port` ve `spring.datasource.url` içerir, `/application/docker` yanıtı container-içi PostgreSQL adresini içerir, placeholder'lar çözülmeden döner. `scripts/check-config-repo.sh` exit 0: `password`, `secret`, `token`, `key` içeren her anahtarın değeri `${...}` biçimindedir.
 
-- [ ] **T06: `discovery-server` (Eureka)**
+- [x] **T06: `discovery-server` (Eureka)**
 - **Amaç:** Servis kaydı ve adla keşif.
 - **Yapılacaklar:**
   - `discovery-server` modülü (port 8761): `spring-cloud-starter-netflix-eureka-server`, tek node standalone (`register-with-eureka=false`, `fetch-registry=false`), kendi yerel `application.yml`'i (config-server'dan çekmez). Dev ayarları: `eureka.server.enable-self-preservation=false`, `eviction-interval-timer-in-ms=5000`, `response-cache-update-interval-ms=3000`. Dashboard: http://localhost:8761.

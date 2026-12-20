@@ -8,10 +8,10 @@ Her varsayım tek cümle.
 - `.gitignore` içindeki `*.jar` kuralına `gradle-wrapper.jar` için istisna eklendi.
 - T00'da her modülün yerel `application.yml`'i port ve virtual thread ayarını taşır; T05/T07 bunları `config-repo/`'ya taşır.
 - `TASKS.md` ve `CLAUDE.md` `docs/brief.md`'den birebir türetildi (Bölüm 2 ve Bölüm 4 bloğu).
+- `scripts/check-config-repo.sh` yalnızca anahtarı `password|secret|token|key` ile biten satırlara bakar, böylece `access-token-minutes` gibi sabitler gizli sayılmaz.
+- Config-repo'daki gizli placeholder'larda varsayılan değer yoktur (`${APP_INTERNAL_TOKEN}`); `make run` ve yerel script'ler `.env`'i yükler.
+- Adresler `infra.*` anahtarlarıyla profil dosyalarında tutulur, `<modül>.yml` bunları `${infra.postgres.url}/booking_db` gibi birleştirir.
 
 ## Gözlemler
 
 (İlgisiz ölü kod gözlemleri buraya.)
-- `scripts/check-config-repo.sh` yalnızca anahtarı `password|secret|token|key` ile biten satırlara bakar, böylece `access-token-minutes` gibi sabitler gizli sayılmaz.
-- Config-repo'daki gizli placeholder'larda varsayılan değer yoktur (`${APP_INTERNAL_TOKEN}`); `make run` ve yerel script'ler `.env`'i yükler.
-- Adresler `infra.*` anahtarlarıyla profil dosyalarında tutulur, `<modül>.yml` bunları `${infra.postgres.url}/booking_db` gibi birleştirir.

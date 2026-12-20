@@ -8,9 +8,12 @@ infra:
   redis-inventory:
     host: localhost
     port: 6380
-  eureka:
-    url: http://localhost:8761/eureka
 
 spring:
   kafka:
     bootstrap-servers: localhost:9094
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
