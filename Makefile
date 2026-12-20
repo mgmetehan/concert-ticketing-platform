@@ -1,17 +1,19 @@
 .PHONY: up down reset ps logs wait-infra psql build test seed invariants e2e chaos load run platform-up local-up local-down local-status
 
 COMPOSE ?= docker compose
+# down/reset tüm profilleri kapsar; yoksa apps/observability container'ları ayakta kalıp sıfırlanan altyapıyla uyumsuz çalışır
+ALL_PROFILES = --profile apps --profile observability --profile loadtest
 PSQL = docker exec -i ctp-postgres psql -U ticketing -d booking_db
 
 up:
 	$(COMPOSE) up -d --wait
 
 down:
-	$(COMPOSE) down
+	$(COMPOSE) $(ALL_PROFILES) down
 
 # volume'larla birlikte siler
 reset:
-	$(COMPOSE) down -v
+	$(COMPOSE) $(ALL_PROFILES) down -v
 
 ps:
 	$(COMPOSE) ps
