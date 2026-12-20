@@ -15,6 +15,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
+    long countByStatus(OrderStatus status);
+
     Optional<Order> findByUserIdAndIdempotencyKey(String userId, String idempotencyKey);
 
     /** Kullanıcının bu etkinlikte statülerdeki order'lardaki toplam koltuğu (hesap başına sınır için). */

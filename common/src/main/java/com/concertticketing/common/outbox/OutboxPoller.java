@@ -36,7 +36,7 @@ public class OutboxPoller {
         this.store = store;
         this.kafka = kafka;
         this.tx = new TransactionTemplate(tm);
-        Gauge.builder("outbox.unpublished", store, OutboxStore::countUnpublished)
+        Gauge.builder("outbox.unpublished.count", store, OutboxStore::countUnpublished)
                 .description("Kafka'ya henüz taşınmamış outbox satırı").register(meters);
     }
 

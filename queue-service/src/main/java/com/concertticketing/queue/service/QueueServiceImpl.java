@@ -4,6 +4,7 @@ import com.concertticketing.common.exception.NotFoundException;
 import com.concertticketing.common.exception.TooEarlyException;
 import com.concertticketing.common.exception.UnauthorizedException;
 import com.concertticketing.common.security.TokenSigner;
+import com.concertticketing.queue.config.QueueMetrics;
 import com.concertticketing.queue.config.QueueProperties;
 import com.concertticketing.queue.dto.QueueStatus;
 import com.concertticketing.queue.dto.QueueTicketDto;
@@ -35,6 +36,7 @@ public class QueueServiceImpl implements QueueService {
     private final QueueProperties properties;
     private final Clock clock;
     private final RandomGenerator random;
+    private final QueueMetrics metrics;
 
     @Override
     public QueueTicketDto join(long eventId, String userId) {
@@ -49,6 +51,10 @@ public class QueueServiceImpl implements QueueService {
 
     @Override
     public QueueTicketDto status(long eventId, String userId, String queueToken) {
+        return metrics.timePoll(() -> statusOf(eventId, userId, queueToken));
+    }
+
+    private QueueTicketDto statusOf(long eventId, String userId, String queueToken) {
         Map<String, Object> claims = verify(queueToken, eventId, userId);
         Object rank = claims.get(CLAIM_RANK);
         if (rank instanceof Number n) {

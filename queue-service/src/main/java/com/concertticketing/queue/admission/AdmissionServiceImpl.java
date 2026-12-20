@@ -1,5 +1,6 @@
 package com.concertticketing.queue.admission;
 
+import com.concertticketing.queue.config.QueueMetrics;
 import com.concertticketing.queue.config.QueueProperties;
 import com.concertticketing.queue.repository.RedisQueueRepository;
 import java.time.Clock;
@@ -13,11 +14,16 @@ public class AdmissionServiceImpl implements AdmissionService {
     private final RedisQueueRepository repository;
     private final QueueProperties properties;
     private final Clock clock;
+    private final QueueMetrics metrics;
 
     @Override
     public void advanceAll() {
         for (Long eventId : repository.eventIds()) {
-            repository.admit(eventId, clock.millis(), properties.getActiveCap(), properties.getAdmissionStep());
+            long served = repository.admit(eventId, clock.millis(), properties.getActiveCap(),
+                    properties.getAdmissionStep());
+            if (served >= 0) { // -1: pause, served ilerlemedi
+                metrics.update(eventId, served, repository.activeCount(eventId));
+            }
         }
     }
 

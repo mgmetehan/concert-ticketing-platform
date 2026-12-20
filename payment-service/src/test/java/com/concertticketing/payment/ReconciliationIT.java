@@ -124,7 +124,8 @@ class ReconciliationIT extends AbstractPaymentIT {
         long orderId = startPayment();
         PaymentReconciliationServiceImpl strict = new PaymentReconciliationServiceImpl(paymentRepository,
                 eventRepository, resultService, provider, new PaymentProperties(), Clock.systemUTC(),
-                new SimpleMeterRegistry());
+                new SimpleMeterRegistry(), new com.concertticketing.payment.config.ProviderCallMetrics(
+                        new SimpleMeterRegistry()));
 
         assertThat(strict.reconcileDue()).isZero(); // ilk kontrol 60 sn sonra
         // anında kontrol edilse bile sağlayıcı belirsizse 30 dk dolmadan UNKNOWN olmaz

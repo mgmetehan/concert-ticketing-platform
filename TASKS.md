@@ -254,7 +254,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 
 ## Faz 6: Gözlem, dayanıklılık, yük
 
-- [ ] **T30: Gözlemlenebilirlik**
+- [x] **T30: Gözlemlenebilirlik**
 - **Amaç:** Zayıf noktaların metrikle görünmesi.
 - **Yapılacaklar:** Micrometer metrikleri: `hold_attempts_total{result}`, `hold_pg_conflict_total` (Redis geçti, PostgreSQL reddetti), `redis_lua_hold_seconds`, `orders_by_status`, `payments_pending_older_than_5m`, `payment_provider_call_seconds`, `queue_active_sessions`, `queue_served`, `queue_poll_seconds`, `outbox_unpublished_count`. Compose `observability` profile'ı: Prometheus (9090) ve Grafana (3000), scrape konfigürasyonu, provisioning ile "Weak Points" dashboard'u (Redis envanter, ödeme sağlayıcı, admission controller panelleri).
 - **Dokunulacak:** `config-repo/application.yml` ve ilgili `config-repo/<modül>.yml`, `infra/prometheus`, `infra/grafana`, `docker-compose.yml`, `README.md`.

@@ -65,6 +65,11 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Query(value = "update payments set provider_ref = :ref where id = :id and provider_ref is null", nativeQuery = true)
     int attachProviderRef(@Param("id") Long id, @Param("ref") String providerRef);
 
+    /** 5 dakikadır sonuçlanmamış ödeme sayısı (metrik). */
+    @Query(value = "select count(*) from payments where status in ('INITIATED', 'PENDING') "
+            + "and created_at < now() - interval '5 minutes'", nativeQuery = true)
+    long countPendingOlderThanFiveMinutes();
+
     /**
      * Kontrol zamanı gelen PENDING ödemeler. Deneme sayısı ve son deneme zamanı payment_events'teki RECONCILE_CHECK
      * kayıtlarından türer (ek kolon yok): ilk kontrol {@code g1}, ikincisi {@code g2}, sonrakiler {@code g3} sn sonra.

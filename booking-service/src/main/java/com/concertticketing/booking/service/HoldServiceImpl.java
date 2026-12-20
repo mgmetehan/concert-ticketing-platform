@@ -1,6 +1,7 @@
 package com.concertticketing.booking.service;
 
 import com.concertticketing.booking.config.BookingProperties;
+import com.concertticketing.booking.config.HoldMetrics;
 import com.concertticketing.booking.dto.CreateHoldRequest;
 import com.concertticketing.booking.dto.HoldOutcomeDto;
 import com.concertticketing.booking.dto.OrderDto;
@@ -46,6 +47,7 @@ public class HoldServiceImpl implements HoldService {
     private final HoldPersistenceService persistence;
     private final OrderLifecycleService lifecycle;
     private final BookingProperties properties;
+    private final HoldMetrics metrics;
 
     @Override
     public HoldOutcomeDto createHold(long eventId, String userId, String idempotencyKey, CreateHoldRequest request) {
@@ -54,6 +56,7 @@ public class HoldServiceImpl implements HoldService {
 
         var replay = orderRepository.findByUserIdAndIdempotencyKey(userId, idempotencyKey);
         if (replay.isPresent()) {
+            metrics.attempt("replay");
             return replayOf(replay.get());
         }
         if (!eventRepository.existsById(eventId)) {
@@ -72,9 +75,10 @@ public class HoldServiceImpl implements HoldService {
         });
 
         String holdId = HoldIds.of(userId, idempotencyKey);
-        List<Long> taken = inventory.tryHold(eventId, seatIds, holdId,
-                Duration.ofSeconds(properties.getHold().getProvisionalTtlSeconds()));
+        List<Long> taken = metrics.timeLua(() -> inventory.tryHold(eventId, seatIds, holdId,
+                Duration.ofSeconds(properties.getHold().getProvisionalTtlSeconds())));
         if (!taken.isEmpty()) {
+            metrics.attempt("redis_conflict");
             throw new ConflictException("Seats not available", Map.of("unavailableSeatIds", taken));
         }
 
@@ -84,11 +88,17 @@ public class HoldServiceImpl implements HoldService {
         } catch (DataIntegrityViolationException e) {
             if (violatesIdempotency(e)) {
                 // aynı anahtarla yarışan istek kazandı; Redis anahtarları ona ait, dokunma
+                metrics.attempt("replay");
                 return replayOf(orderRepository.findByUserIdAndIdempotencyKey(userId, idempotencyKey).orElseThrow());
             }
             inventory.release(eventId, seatIds, holdId);
             throw new ConflictException("User already has an active order for this event");
+        } catch (ConflictException e) {
+            metrics.pgConflict(); // Redis geçirdi, PostgreSQL reddetti
+            inventory.release(eventId, seatIds, holdId);
+            throw e;
         } catch (RuntimeException e) {
+            metrics.attempt("error");
             inventory.release(eventId, seatIds, holdId);
             throw e;
         }
@@ -101,6 +111,7 @@ public class HoldServiceImpl implements HoldService {
             log.warn("Redis confirm_hold extended {} of {} keys for order {}", confirmed, seatIds.size(),
                     order.getOrderId());
         }
+        metrics.attempt("success");
         return new HoldOutcomeDto(order, true);
     }
 

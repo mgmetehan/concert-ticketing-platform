@@ -1,0 +1,30 @@
+# Uygulamalar Eureka'dan keşfedilir (host'ta da container'da da çalışsa adresleri doğru gelir); Eureka'ya kayıt
+# olmayan platform servisleri statiktir.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 15s
+  # Prometheus 3 varsayılan Accept başlığı (openmetrics + escaping parametresi) Spring Boot actuator'da 406 verir
+  scrape_protocols: [PrometheusText0.0.4]
+
+scrape_configs:
+  - job_name: apps
+    metrics_path: /actuator/prometheus
+    eureka_sd_configs:
+      - server: http://discovery-server:8761/eureka
+        refresh_interval: 10s
+    relabel_configs:
+      - source_labels: [__meta_eureka_app_instance_ip_addr, __meta_eureka_app_instance_port]
+        regex: (.+);(.+)
+        replacement: $1:$2
+        target_label: __address__
+      - source_labels: [__meta_eureka_app_name]
+        action: lowercase
+        target_label: service
+
+  - job_name: platform
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["config-server:8888"]
+        labels: { service: config-server }
+      - targets: ["discovery-server:8761"]
+        labels: { service: discovery-server }

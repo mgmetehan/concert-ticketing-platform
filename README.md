@@ -32,6 +32,8 @@ Sonraki adımlar (ilgili task'lar bitince çalışır): `make seed`, `make platf
 | RedisInsight | `ctp-redisinsight` | 5540 | `redisinsight:5540` | http://localhost:5540 |
 | Adminer | `ctp-adminer` | 8081 | `adminer:8080` | http://localhost:8081 |
 | edge (nginx, CDN emülasyonu; upstream `api-gateway:8100`) | `ctp-edge` | 8080 | `edge:80` | http://localhost:8080 |
+| Prometheus (`--profile observability`) | `ctp-prometheus` | 9090 | `prometheus:9090` | http://localhost:9090 |
+| Grafana (`--profile observability`) | `ctp-grafana` | 3000 | `grafana:3000` | http://localhost:3000 (admin / admin), dashboard "Weak Points" |
 | config-server (`--profile apps`) | `ctp-config-server` | 8888 | `config-server:8888` | http://localhost:8888/application/default |
 | discovery-server / Eureka (`--profile apps`) | `ctp-discovery-server` | 8761 | `discovery-server:8761` | http://localhost:8761 |
 | api-gateway (`--profile apps`) | `ctp-api-gateway` | 8100 | `api-gateway:8100` | edge üzerinden: http://localhost:8080/api/... |
@@ -45,7 +47,17 @@ Sonraki adımlar (ilgili task'lar bitince çalışır): `make seed`, `make platf
 
 Host portu doluysa `.env` içindeki `*_PORT` değişkenini değiştir. Uygulama portlarının ayarı: `CONFIG_SERVER_PORT`, `DISCOVERY_PORT`,
 `API_GATEWAY_PORT`, `QUEUE_SERVICE_PORT`, `CATALOG_SERVICE_PORT`, `BOOKING_SERVICE_PORT`, `PAYMENT_SERVICE_PORT`, `NOTIFICATION_SERVICE_PORT`,
-`INVOICE_SERVICE_PORT`, `REPORTING_SERVICE_PORT`.
+`INVOICE_SERVICE_PORT`, `REPORTING_SERVICE_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`.
+
+### Gözlem
+
+```bash
+docker compose --profile observability up -d --wait   # Prometheus (9090) ve Grafana (3000, admin / admin)
+```
+
+Prometheus uygulamaları Eureka'dan keşfeder (`/actuator/prometheus`; host'ta ya da container'da çalışsalar da), config-server ve discovery-server statiktir.
+Grafana'da "Weak Points" dashboard'u hazır gelir: hold sonuçları, PostgreSQL CAS reddi, Redis Lua süresi, ödeme sağlayıcı süresi ve bekleyen ödemeler, admission controller ve kuyruk.
+Ana metrikler: `hold_attempts_total{result}`, `hold_pg_conflict_total`, `redis_lua_hold_seconds`, `orders_by_status`, `payments_pending_older_than_5m`, `payment_provider_call_seconds`, `queue_active_sessions`, `queue_served`, `queue_poll_seconds`, `outbox_unpublished_count`.
 
 ### Uygulamaları container'da çalıştırma
 

@@ -3,6 +3,7 @@ package com.concertticketing.payment.service;
 import com.concertticketing.common.exception.ConflictException;
 import com.concertticketing.common.exception.UnauthorizedException;
 import com.concertticketing.common.exception.ValidationException;
+import com.concertticketing.payment.config.ProviderCallMetrics;
 import com.concertticketing.payment.client.BookingClient;
 import com.concertticketing.payment.dto.BeginPaymentRequest;
 import com.concertticketing.payment.dto.PaymentDto;
@@ -28,6 +29,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private static final int MAX_KEY_LENGTH = 100;
 
+    private final ProviderCallMetrics metrics;
     private final PaymentRepository paymentRepository;
     private final BookingClient bookingClient;
     private final PaymentProviderClient provider;
@@ -57,7 +59,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private void charge(Long paymentId, String idempotencyKey, int amountCents) {
         try {
-            ChargeResult result = provider.charge(idempotencyKey, amountCents);
+            ChargeResult result = metrics.time("charge", () -> provider.charge(idempotencyKey, amountCents));
             paymentRepository.setProviderRef(paymentId, result.getProviderRef());
         } catch (PaymentProviderTimeoutException e) {
             // timeout başarısızlık değildir: ödeme PENDING kalır, sonucu webhook veya reconciliation getirir

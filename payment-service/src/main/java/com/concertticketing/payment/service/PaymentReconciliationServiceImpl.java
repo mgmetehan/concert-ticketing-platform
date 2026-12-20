@@ -1,6 +1,7 @@
 package com.concertticketing.payment.service;
 
 import com.concertticketing.common.exception.NotFoundException;
+import com.concertticketing.payment.config.ProviderCallMetrics;
 import com.concertticketing.payment.config.PaymentProperties;
 import com.concertticketing.payment.dto.PaymentDto;
 import com.concertticketing.payment.entity.Payment;
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class PaymentReconciliationServiceImpl implements PaymentReconciliationService {
 
+    private final ProviderCallMetrics metrics;
     private final PaymentRepository paymentRepository;
     private final PaymentEventRepository eventRepository;
     private final PaymentResultService resultService;
@@ -38,7 +40,9 @@ public class PaymentReconciliationServiceImpl implements PaymentReconciliationSe
     public PaymentReconciliationServiceImpl(PaymentRepository paymentRepository,
                                             PaymentEventRepository eventRepository,
                                             PaymentResultService resultService, PaymentProviderClient provider,
-                                            PaymentProperties properties, Clock clock, MeterRegistry meters) {
+                                            PaymentProperties properties, Clock clock, MeterRegistry meters,
+                                            ProviderCallMetrics metrics) {
+        this.metrics = metrics;
         this.paymentRepository = paymentRepository;
         this.eventRepository = eventRepository;
         this.resultService = resultService;
@@ -88,10 +92,11 @@ public class PaymentReconciliationServiceImpl implements PaymentReconciliationSe
     private ProviderStatus query(Payment payment) {
         try {
             if (payment.getProviderRef() != null) {
-                return provider.getStatus(payment.getProviderRef());
+                return metrics.time("status", () -> provider.getStatus(payment.getProviderRef()));
             }
             // charge timeout'a düştü ve webhook gelmedi: aynı key ile tekrar çağrı yeni ödeme yaratmaz, ref'i verir
-            ChargeResult result = provider.charge(payment.getIdempotencyKey(), payment.getAmountCents());
+            ChargeResult result = metrics.time("charge",
+                    () -> provider.charge(payment.getIdempotencyKey(), payment.getAmountCents()));
             paymentRepository.setProviderRef(payment.getId(), result.getProviderRef());
             return result.getStatus();
         } catch (PaymentProviderTimeoutException e) {

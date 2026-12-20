@@ -45,6 +45,8 @@ class AdmissionIT extends AbstractQueueIT {
     JsonMapper mapper;
     @Autowired
     RedisQueueRepository repository;
+    @Autowired
+    io.micrometer.core.instrument.MeterRegistry meters;
 
     private long served() {
         String v = redis.opsForValue().get(RedisQueueRepository.servedKey(eventId));
@@ -140,6 +142,20 @@ class AdmissionIT extends AbstractQueueIT {
         admission.resume(eventId);
         admission.advanceAll();
         assertThat(served()).isEqualTo(30); // kuyrukta çağrılacak 10 kişi kaldı
+    }
+
+    @Test
+    void servedAndActiveGaugesFollowTheController() {
+        Map<String, String> tokens = joinMany(30);
+        admission.advanceAll();
+        queue.status(eventId, "u0000", tokens.get("u0000")); // 1 aktif oturum
+
+        admission.advanceAll();
+
+        assertThat(meters.get("queue.served").tag("event", String.valueOf(eventId)).gauge().value()).isEqualTo(30);
+        assertThat(meters.get("queue.active.sessions").tag("event", String.valueOf(eventId)).gauge().value())
+                .isEqualTo(1);
+        assertThat(meters.get("queue.poll").timer().count()).isPositive();
     }
 
     @Test
