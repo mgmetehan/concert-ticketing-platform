@@ -19,7 +19,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `settings.gradle`, kök `build.gradle`, her modülün `build.gradle` ve ana sınıfı, `CLAUDE.md`, `TASKS.md`, `docs/`.
 - **Verify:** `./gradlew build -x test` başarılı. `CLAUDE.md`, `TASKS.md`, `docs/brief.md` mevcut. İlk commit mesajı `T00:` ile başlar.
 
-- [ ] **T01: Docker altyapı çekirdeği**
+- [x] **T01: Docker altyapı çekirdeği**
 - **Amaç:** `docker compose up -d --wait` ile PostgreSQL, iki Redis ve Kafka ayağa kalksın.
 - **Yapılacaklar:** Bölüm 3'teki tabloya göre `postgres`, `redis-queue`, `redis-inventory`, `kafka` (KRaft), `kafka-init` servislerini yaz. Her servise healthcheck ekle, `depends_on` için `service_healthy` ve `service_completed_successfully` kullan. `.env` değişkenlerini kullan. PostgreSQL init script'i 5 veritabanı ve `catalog_ro` kullanıcısını oluştursun. `kafka-init` topic'leri oluştursun.
 - **Dokunulacak:** `docker-compose.yml`, `.env.example`, `infra/postgres/init/01-create-databases.sql`, `infra/kafka/create-topics.sh`.
