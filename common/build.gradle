@@ -8,6 +8,10 @@ dependencies {
     compileOnly 'org.springframework.boot:spring-boot-starter-webmvc'
     compileOnly 'org.springframework.boot:spring-boot-starter-validation'
     compileOnly 'org.slf4j:slf4j-api'
+    // outbox poller: Kafka, JDBC ve metrik yalnızca kullanan servisin classpath'inden gelir
+    compileOnly 'org.springframework.boot:spring-boot-starter-kafka'
+    compileOnly 'org.springframework.boot:spring-boot-starter-jdbc'
+    compileOnly 'io.micrometer:micrometer-core'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc'
     testImplementation 'org.springframework.boot:spring-boot-starter-validation'

@@ -12,6 +12,15 @@ public final class EventTypes {
     public static final String TOPIC_ORDER_EVENTS = "order-events";
     public static final String TOPIC_PAYMENT_EVENTS = "payment-events";
 
+    /** Olay tipinin yayınlanacağı topic. */
+    public static String topicOf(String eventType) {
+        return switch (eventType) {
+            case PAYMENT_SUCCEEDED, PAYMENT_FAILED -> TOPIC_PAYMENT_EVENTS;
+            case ORDER_PAID, HOLD_EXPIRED, HOLD_RELEASED, REFUND_REQUESTED -> TOPIC_ORDER_EVENTS;
+            default -> throw new IllegalArgumentException("Unknown event type: " + eventType);
+        };
+    }
+
     private EventTypes() {
     }
 }

@@ -1,5 +1,13 @@
 # Tüm servislerin ortak ayarları. Gizli değer yok: gizliler ${ENV_ADI} placeholder'ıdır, istemcide çözülür.
 spring:
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
   threads:
     virtual:
       enabled: true

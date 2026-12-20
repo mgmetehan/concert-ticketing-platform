@@ -164,7 +164,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `payment-service/`, `booking-service/.../controller/internal`.
 - **Verify:** `./gradlew :payment-service:test --tests '*PaymentInitiationIT'`. Testler: aynı key iki istek mock sağlayıcıya 1 çağrı yapar (`/internal/mock/payment/stats`). Farklı key ile aynı order için ikinci ödeme kurulamaz ve mevcut ödeme döner. Süresi dolmuş order 410 alır ve mock sağlayıcı hiç çağrılmaz. Mock timeout verirse ödeme `PENDING` kalır.
 
-- [ ] **T19: Outbox poller**
+- [x] **T19: Outbox poller**
 - **Amaç:** Olayların kaybolmadan Kafka'ya taşınması.
 - **Yapılacaklar:** `common` içinde `OutboxPoller` (`@Scheduled` 200 ms): `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 100`, idempotent Kafka producer (`acks=all`), `key = aggregate_id`, başarıda `published_at` yazar. `booking-service` ve `payment-service` kendi `OutboxStore` uygulamalarını yazar. Yayınlanmamış satır sayısı için metrik ekle.
 - **Dokunulacak:** `common/.../outbox`, `booking-service/.../outbox`, `payment-service/.../outbox`.
