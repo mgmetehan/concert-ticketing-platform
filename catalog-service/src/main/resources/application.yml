@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: catalog-service
+  threads:
+    virtual:
+      enabled: true
+server:
+  port: 8102
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

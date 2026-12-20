@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: invoice-service
+  threads:
+    virtual:
+      enabled: true
+server:
+  port: 8106
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

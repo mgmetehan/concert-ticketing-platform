@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: payment-service
+  threads:
+    virtual:
+      enabled: true
+server:
+  port: 8104
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

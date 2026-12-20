@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: api-gateway
+  threads:
+    virtual:
+      enabled: true
+server:
+  port: 8100
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

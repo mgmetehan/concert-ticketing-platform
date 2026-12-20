@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: reporting-service
+  threads:
+    virtual:
+      enabled: true
+server:
+  port: 8107
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

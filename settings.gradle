@@ -1,0 +1,13 @@
+rootProject.name = 'concert-ticketing-platform'
+
+include 'common',
+        'config-server',
+        'discovery-server',
+        'api-gateway',
+        'queue-service',
+        'catalog-service',
+        'booking-service',
+        'payment-service',
+        'notification-service',
+        'invoice-service',
+        'reporting-service'
