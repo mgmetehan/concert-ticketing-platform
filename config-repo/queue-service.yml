@@ -6,6 +6,8 @@ app:
     access-token-minutes: 15
     claim-window-seconds: 180
     active-cap: 200
+    admission-step: 50
+    admission-interval-ms: 1000
     lottery-window-seconds: 30
     queue-token-minutes: 240
     served-cache-ms: 1000

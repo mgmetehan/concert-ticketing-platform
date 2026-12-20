@@ -24,6 +24,8 @@ public class QueueServiceImpl implements QueueService {
     static final String CLAIM_USER = "sub";
     static final String CLAIM_EVENT = "eid";
     static final String CLAIM_RANK = "rank";
+    static final String CLAIM_TYPE = "typ";
+    static final String TYPE_ACCESS = "access";
     private static final int MIN_RETRY_SECONDS = 2;
     private static final int RETRY_JITTER_SECONDS = 4;
 
@@ -73,10 +75,40 @@ public class QueueServiceImpl implements QueueService {
 
     private QueueTicketDto waitingOrAdmitted(long eventId, String userId, long rank1, String token) {
         long position = rank1 - served.get(eventId);
-        if (position <= 0) {
-            return new QueueTicketDto(QueueStatus.ADMITTED, token, null, 0, null);
+        if (position > 0) {
+            return new QueueTicketDto(QueueStatus.WAITING, token, position, jitteredRetry(), null);
         }
-        return new QueueTicketDto(QueueStatus.WAITING, token, position, jitteredRetry(), null);
+        return claimOrRequeue(eventId, userId, rank1, token, -position);
+    }
+
+    /** Sırası gelen kullanıcı: aktif oturum al (sert tavan), hakkı kaçırdıysa sona yaz. {@code behind} = served - rank. */
+    private QueueTicketDto claimOrRequeue(long eventId, String userId, long rank1, String token, long behind) {
+        long nowMs = clock.millis();
+        long expiresAt = repository.activeExpiry(eventId, userId);
+        if (expiresAt <= nowMs) {
+            if (behind > claimSlots()) {
+                return requeued(eventId, userId); // hak düştü (hayalet): beklemeyi yeniden başlat
+            }
+            expiresAt = repository.claim(eventId, userId, nowMs,
+                    nowMs + Duration.ofMinutes(properties.getAccessTokenMinutes()).toMillis(), properties.getActiveCap());
+            if (expiresAt < 0) { // tavan dolu: bekle, sıra korunur
+                return new QueueTicketDto(QueueStatus.WAITING, token, 1L, jitteredRetry(), null);
+            }
+        }
+        String accessToken = signer.sign(Map.of(CLAIM_USER, userId, CLAIM_EVENT, eventId, CLAIM_TYPE, TYPE_ACCESS),
+                Duration.ofMillis(expiresAt - nowMs));
+        return new QueueTicketDto(QueueStatus.ADMITTED, token, null, 0, accessToken);
+    }
+
+    private QueueTicketDto requeued(long eventId, String userId) {
+        long rank1 = repository.requeue(eventId, userId, windowMs()) + 1;
+        long position = Math.max(1, rank1 - served.get(eventId));
+        return new QueueTicketDto(QueueStatus.WAITING, newToken(eventId, userId, rank1), position, jitteredRetry(), null);
+    }
+
+    /** Admission controller saniyede en fazla adım kadar ilerlettiği için claim penceresi = adım x süre pozisyondur. */
+    private long claimSlots() {
+        return (long) properties.getAdmissionStep() * properties.getClaimWindowSeconds();
     }
 
     /** Sırası henüz dondurulmamış kullanıcı: pencere sürerken LOTTERY, kapandıysa ilk poll'u beklesin diye WAITING. */

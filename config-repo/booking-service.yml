@@ -22,8 +22,9 @@ app:
     rebuild-on-startup: true
   security:
     internal-token: ${APP_INTERNAL_TOKEN}
+    token-signing-key: ${APP_TOKEN_SIGNING_KEY}
     access-token:
-      enabled: false
+      enabled: true
 
 # local profilinde SeedRunner'ı besler (test ve demo için küçültülebilir)
 seed:

@@ -18,4 +18,6 @@ public class QueueProperties {
     private int accessTokenMinutes = 15;
     private int claimWindowSeconds = 180;
     private int activeCap = 200;
+    /** Admission controller'ın saniyede en fazla kaç kişiyi çağıracağı. */
+    private int admissionStep = 50;
 }

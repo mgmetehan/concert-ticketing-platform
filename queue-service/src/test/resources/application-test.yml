@@ -7,9 +7,14 @@ eureka:
   client:
     enabled: false
 app:
+  jobs:
+    enabled: false   # admission controller ve Kafka tüketicisi testlerde elle çağrılır
   security:
     internal-token: test-internal-token
     token-signing-key: test-signing-key-at-least-32-bytes-long
   queue:
     lottery-window-seconds: 30
     served-cache-ms: 2000
+    active-cap: 50
+    admission-step: 20
+    claim-window-seconds: 2

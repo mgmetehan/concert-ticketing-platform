@@ -202,7 +202,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `queue-service/`.
 - **Verify:** `./gradlew :queue-service:test --tests '*QueueJoinIT' --tests '*QueueStatusIT'`. Testler: aynı kullanıcı iki join yapınca ZSET'te tek üye vardır. Seed'li rastgelelikle pencere içindeki sıra geliş sırasından farklıdır. Pencere sonrası join'ler en sonda ve FIFO'dur. Rank dondurulduktan sonra poll başına Redis komutu sayısı 0'dır.
 
-- [ ] **T24: Admission controller ve access token**
+- [x] **T24: Admission controller ve access token**
 - **Amaç:** Çekirdeğe giren kullanıcı sayısını tavanda tutmak.
 - **Yapılacaklar:**
   - `AdmissionController` (`@Scheduled` 1 sn, ShedLock Redis): `active:{e}` ZSET'inden süresi dolanları `ZREMRANGEBYSCORE` ile siler, `ZCARD` ile aktif sayıyı bulur. Pause bayrağı yoksa `served:{e}` değerini `min(adım, cap - active)` kadar ilerletir. Dev `cap = 200`, prod hedefi 10.000.

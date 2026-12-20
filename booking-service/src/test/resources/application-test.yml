@@ -18,6 +18,9 @@ app:
     rebuild-on-startup: false
   security:
     internal-token: test-internal-token
+    token-signing-key: test-signing-key-at-least-32-bytes-long
+    access-token:
+      enabled: false   # AccessTokenIT açar
   max-seats-per-order: 4
   hold:
     ttl-seconds: 600
