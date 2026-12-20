@@ -260,7 +260,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `config-repo/application.yml` ve ilgili `config-repo/<modül>.yml`, `infra/prometheus`, `infra/grafana`, `docker-compose.yml`, `README.md`.
 - **Verify:** `curl -s localhost:8103/actuator/prometheus | grep hold_pg_conflict_total`. `curl -s localhost:9090/api/v1/targets` içinde tüm hedefler `up`. `curl -s -u admin:admin localhost:3000/api/search?query=Weak` dashboard'u döner.
 
-- [ ] **T31: Hata senaryosu tatbikatları**
+- [x] **T31: Hata senaryosu tatbikatları**
 - **Amaç:** Failure davranışlarının otomatik doğrulanması.
 - **Yapılacaklar:** `scripts/chaos/` altında senaryo script'leri. Her biri PASS veya FAIL basar ve sonunda `make invariants` çalıştırır. Senaryolar: (a) aktif hold'lar varken `redis-inventory` `FLUSHALL`, ardından rebuild. (b) mock ödeme sağlayıcıya `timeoutRate=1` ve `dropWebhookRate=1` ver, sonra sıfırla, reconciliation `PAID` yapsın. (c) mock e-postaya `failRate=1` ver, sonra sıfırla, e-posta gitsin ve bilet e-posta kesintisinde de DB'de dursun. Mock kontrol uçları servis portlarından çağrılır (gateway'den değil). (d) `booking-service` container'ını hold sırasında öldür, geçici TTL yetim anahtarı temizlesin. (e) `redis-queue` durdur, status 503 olsun, geri gelince devam etsin. (f) PostgreSQL'i yeniden başlat, servisler toparlansın. (g) `discovery-server`'ı durdur: çalışan servisler ve gateway yönlendirmeye devam eder (istemci cache'i), sunucu dönünce kayıtlar geri gelir. (h) `config-server`'ı durdur: çalışan servisler etkilenmez, yeniden başlatılan servis fail-fast ile hata verir, sunucu dönünce başlar. `make chaos` hepsini sırayla koşar.
 - **Dokunulacak:** `scripts/chaos/`, `Makefile`.

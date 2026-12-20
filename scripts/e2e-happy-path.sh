@@ -29,7 +29,8 @@ healthy 8761 || need="$need discovery-server"
 for pair in 8100:api-gateway 8101:queue-service 8102:catalog-service 8103:booking-service 8104:payment-service 8105:notification-service 8106:invoice-service 8107:reporting-service; do
   healthy "${pair%%:*}" || need="$need ${pair##*:}"
 done
-if [ -n "$need" ]; then
+# E2E_NO_START=1: eksik servis başlatma (chaos senaryoları bir servisi bilerek durdurur)
+if [ -n "$need" ] && [ -z "${E2E_NO_START:-}" ]; then
   ./scripts/local-run.sh start $need >/dev/null || fail "servisler başlamadı: $need"
   STARTED="$need"
   for port in 8100 8101 8102 8103 8104 8105 8106 8107; do

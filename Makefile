@@ -44,7 +44,7 @@ e2e:
 	./scripts/e2e-happy-path.sh
 
 chaos:
-	@for f in scripts/chaos/*.sh; do $$f || exit 1; done
+	@for f in scripts/chaos/[0-9]*.sh; do $$f || exit 1; done
 
 load:
 	$(COMPOSE) --profile loadtest run --rm k6
