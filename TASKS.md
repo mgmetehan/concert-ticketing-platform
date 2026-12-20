@@ -148,7 +148,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 
 ## Faz 3: Ödeme
 
-- [ ] **T17: Mock ödeme sağlayıcısı (`payment-service` içinde)**
+- [x] **T17: Mock ödeme sağlayıcısı (`payment-service` içinde)**
 - **Amaç:** Dış ödeme servisini, gerçek bir adaptör yazmadan hata senaryolarıyla taklit etmek.
 - **Yapılacaklar:**
   - `payment-service` içinde `PaymentProviderClient` arayüzü (`charge(idempotencyKey, amountCents)`, `getStatus(providerRef)`, `refund(providerRef)`) ve `PaymentProviderTimeoutException`. Gerçek HTTP adaptörü **yazılmaz**. `app.external.payment.mode=mock` tek uygulanan moddur ve varsayılandır.

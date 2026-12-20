@@ -12,6 +12,15 @@ app:
       mode: mock
   payment:
     unknown-after-minutes: 30
+  mock:
+    payment:
+      latency-ms: 0
+      fail-rate: 0
+      timeout-rate: 0
+      drop-webhook-rate: 0
+      duplicate-webhook-rate: 0
+      webhook-delay-ms: 500
+      status-unknown-rate: 0
   security:
     internal-token: ${APP_INTERNAL_TOKEN}
     webhook-secret: ${APP_WEBHOOK_SECRET}

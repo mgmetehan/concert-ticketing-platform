@@ -22,3 +22,5 @@ Her varsayım tek cümle.
 ## Gözlemler
 
 (İlgisiz ölü kod gözlemleri buraya.)
+- T17: `getStatus` için ek bir mock ayarı `statusUnknownRate` eklendi (T21'in "sağlayıcı belirsiz dönerse" senaryosu için); `timeoutRate` yalnızca `charge`'ı etkiler, çünkü T17 testi timeout sonrası `getStatus`'un `SUCCEEDED` dönmesini ister.
+- T17: Mock webhook `eventId`'si `evt_<providerRef>`'tir; tekrar ve yinelenen gönderimler aynı `provider_event_id`'yi taşır, böylece `payment_events` UNIQUE'i tekilleştirir. Başarısız (decline) ödeme için de webhook gider.
