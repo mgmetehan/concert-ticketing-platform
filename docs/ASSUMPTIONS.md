@@ -31,3 +31,8 @@ Her varsayım tek cümle.
 - T19: `OutboxStore` uygulaması her serviste ayrı yazılmak yerine `common`'daki `JdbcOutboxStore` olarak ortaktır (iki servisin `outbox` tablosu aynı yapıdadır, DRY). `OutboxPoller` bean'i her serviste `config/OutboxConfig` ile kurulur.
 - T19: Testcontainers 2.x `KafkaContainer` ile `apache/kafka:3.9.0` bu ortamda açılmadı (advertised.listeners 0.0.0.0 hatası); `OutboxPollerIT` `ConfluentKafkaContainer("confluentinc/cp-kafka:7.5.0")` kullanır. Çalışma zamanı Kafka'sı yine `apache/kafka:3.9.0`'dır.
 - T19: Poller bir turda gönderdiği mesajların ilk hatasından sonrasını `published_at` ile işaretlemez (sıra korunur); commit öncesi çökme tekrar üretir, kayıp üretmez.
+- T20: `OrderPaidEvent.contactEmail` boş olabilir (hold isteğinde e-posta zorunlu değil); e-posta servisi adres yoksa göndermez.
+- T20: Başarılı ödeme yalnızca `PAYMENT_PENDING` order'ı `PAID` yapar. `EXPIRED`, `CANCELLED` ya da `HELD`'e dönmüş order için gelen başarı `RefundRequested` üretir (para çekilmiş, koltuk satılmaz).
+- T20: Biletler `INSERT ... SELECT` ile `event_seats`'in SOLD satırlarından tek ifadede üretilir; `qr_code` PostgreSQL `gen_random_uuid()` (tireleri atılmış 32 karakter). Koltuk/bilet sayısı order'daki koltuk sayısıyla eşleşmezse transaction geri alınır.
+- T20: Webhook'ta ödeme `idempotencyKey` ile bulunur (timeout'ta `provider_ref` yazılamamış olabilir); `provider_ref` webhook ile tamamlanır. Webhook ve reconciliation aynı `PaymentResultService.settle` yolunu kullanır.
+- T20: Kafka tüketici hataları 3 denemeden sonra `<topic>.DLT` (partition 0) topic'ine gider.

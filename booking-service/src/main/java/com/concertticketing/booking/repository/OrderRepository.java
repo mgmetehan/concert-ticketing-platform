@@ -31,6 +31,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
              where id = :id and status = 'HELD' and hold_expires_at > now()""", nativeQuery = true)
     int beginPayment(@Param("id") Long id);
 
+    /** Ödeme başarısız ve süre kaldıysa PAYMENT_PENDING → HELD (zaman otoritesi PostgreSQL now()). */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            update orders set status = 'HELD', updated_at = now()
+             where id = :id and status = 'PAYMENT_PENDING' and hold_expires_at > now()""", nativeQuery = true)
+    int revertToHeld(@Param("id") Long id);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update Order o set o.holdExpiresAt = :at, o.updatedAt = current_timestamp where o.id = :id")
     int updateHoldExpiresAt(@Param("id") Long id, @Param("at") Instant at);

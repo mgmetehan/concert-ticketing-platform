@@ -170,7 +170,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `common/.../outbox`, `booking-service/.../outbox`, `payment-service/.../outbox`.
 - **Verify:** `./gradlew :booking-service:test --tests '*OutboxPollerIT'`. Testler: 2 poller aynı anda 1.000 satırı işler, hepsinin `published_at` değeri dolar ve Kafka'da her mesaj en az bir kez bulunur. Producer'ın ortasında çökme simülasyonunda mesaj kaybolmaz (tekrar olabilir).
 
-- [ ] **T20: Webhook ve `PAID` sonlandırması**
+- [x] **T20: Webhook ve `PAID` sonlandırması**
 - **Amaç:** Ödeme sonucunun bilete dönüşmesi.
 - **Yapılacaklar:**
   - `payment-service`: `POST /webhooks/payments` (HMAC doğrulaması, `provider_event_id` UNIQUE ile tekrar eleme), ödemeyi `SUCCEEDED` veya `FAILED` yapar, outbox'a `PaymentSucceeded` veya `PaymentFailed` yazar (`payment-events` topic'i).

@@ -1,6 +1,7 @@
 package com.concertticketing.payment.repository;
 
 import com.concertticketing.payment.entity.Payment;
+import com.concertticketing.payment.entity.PaymentStatus;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -46,4 +47,20 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = "update payments set provider_ref = :ref, updated_at = now() where id = :id", nativeQuery = true)
     int setProviderRef(@Param("id") Long id, @Param("ref") String providerRef);
+
+    Optional<Payment> findFirstByOrderIdAndStatus(Long orderId, PaymentStatus status);
+
+    /** Sonuç uygulaması (CAS): henüz sonuçlanmamış ödemeyi SUCCEEDED/FAILED yapar. @return 1 geçti, 0 zaten sonuçlanmış */
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            update payments set status = :to, updated_at = now()
+             where id = :id and status in ('INITIATED', 'PENDING', 'UNKNOWN')""", nativeQuery = true)
+    int settle(@Param("id") Long id, @Param("to") String to);
+
+    /** Timeout'ta kaydedilemeyen provider_ref'i webhook'tan tamamlar. */
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = "update payments set provider_ref = :ref where id = :id and provider_ref is null", nativeQuery = true)
+    int attachProviderRef(@Param("id") Long id, @Param("ref") String providerRef);
 }

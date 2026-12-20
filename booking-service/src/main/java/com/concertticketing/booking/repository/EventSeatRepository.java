@@ -44,6 +44,14 @@ public interface EventSeatRepository extends JpaRepository<EventSeat, EventSeatI
              where order_id = :orderId and status = 'HELD'""", nativeQuery = true)
     int freezeHold(@Param("orderId") long orderId);
 
+    /** PAYMENT_PENDING → HELD dönüşünde koltuk süresini siparişin özgün bitişine geri yazar. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            update event_seats es set hold_expires_at = o.hold_expires_at
+              from orders o
+             where o.id = es.order_id and es.order_id = :orderId and es.status = 'HELD'""", nativeQuery = true)
+    int restoreHold(@Param("orderId") long orderId);
+
     /** Siparişin HELD koltuklarını serbest bırakır (başka siparişe geçmiş koltuklara dokunmaz). */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """

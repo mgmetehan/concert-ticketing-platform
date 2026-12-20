@@ -33,7 +33,7 @@ public class OrderPaidEvent {
         this.orderId = notNull(orderId, "orderId");
         this.eventId = notNull(eventId, "eventId");
         this.userId = notBlank(userId, "userId");
-        this.contactEmail = notBlank(contactEmail, "contactEmail");
+        this.contactEmail = contactEmail; // hold sırasında girilmemiş olabilir; e-posta servisi boşsa göndermez
         this.seatIds = List.copyOf(notEmpty(seatIds, "seatIds"));
         this.totalCents = notNull(totalCents, "totalCents");
         this.paidAt = notNull(paidAt, "paidAt");
