@@ -1,6 +1,10 @@
 server:
   port: 8103
 spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
   datasource:
     url: ${infra.postgres.url}/booking_db
     username: ticketing

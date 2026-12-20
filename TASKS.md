@@ -83,7 +83,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** her uygulama modülünün `build.gradle`, yerel `application.yml` ve `src/test/resources/application-test.yml`, `scripts/`, `Makefile`, `config-repo/`.
 - **Verify:** `./gradlew test` hâlâ geçer (testler Config Server ve Eureka olmadan koşar). `scripts/verify-platform.sh` exit 0: config-server, discovery-server, `catalog-service` ve `booking-service` başlatılır. 60 sn içinde `curl -s -H 'Accept: application/json' localhost:8761/eureka/apps` iki servisi de `UP` gösterir. `curl -s localhost:8888/booking-service/local` içinde `8103` portu vardır. Config Server durdurulunca `./gradlew :booking-service:bootRun` 30 sn içinde fail-fast hatasıyla çıkar. Sonunda hepsi durdurulur.
 
-- [ ] **T08: `booking_db` şeması ve constraint testleri**
+- [x] **T08: `booking_db` şeması ve constraint testleri**
 - **Amaç:** Değişmez kuralı veritabanına gömmek.
 - **Yapılacaklar:** Flyway `V1`: `venues`, `seats`, `events`, `event_seats`, `orders`, `tickets`, `outbox`, `processed_messages`, `shedlock` (şema `CLAUDE.md` §6'dadır). JPA entity ve repository'leri standartlara göre yaz. `orders.contact_email` kolonunu ekle. `event_seats` için `event_id` ile partition kullan, dev'de tek default partition yeterlidir.
 - **Dokunulacak:** `booking-service/src/main/resources/db/migration/`, `booking-service/.../entity`, `.../repository`.

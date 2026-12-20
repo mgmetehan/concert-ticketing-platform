@@ -12,6 +12,8 @@ Her varsayım tek cümle.
 - Config-repo'daki gizli placeholder'larda varsayılan değer yoktur (`${APP_INTERNAL_TOKEN}`); `make run` ve yerel script'ler `.env`'i yükler.
 - Adresler `infra.*` anahtarlarıyla profil dosyalarında tutulur, `<modül>.yml` bunları `${infra.postgres.url}/booking_db` gibi birleştirir.
 - Config import ana `application.yml`'de `on-profile: "!test"` belgesindedir; `application-test.yml` ile `spring.config.import` boşaltmak import'u engellemediği için (profil dosyaları sonra yüklenir) böyle yapıldı.
+- Booking smoke test (`BookingServiceApplicationTest`) kaldırıldı: context artık PostgreSQL ister, `AbstractIntegrationTest` tabanlı IT'ler context yüklemesini zaten kapsar.
+- Entity'lerde yalnızca Seat/Event→Venue ve Ticket→Order ilişkileri `LAZY` ManyToOne'dur; `event_seats.order_id` ve `orders.event_id` düz id kolonudur (CAS sorguları ve 50.000 satırlık okumalar için).
 
 ## Gözlemler
 
