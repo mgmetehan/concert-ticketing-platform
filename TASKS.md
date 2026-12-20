@@ -234,19 +234,19 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 
 ## Faz 5: Ödeme sonrası akış
 
-- [ ] **T27: `notification-service`**
+- [x] **T27: `notification-service`**
 - **Amaç:** Bilet e-postası, çift gönderim olmadan.
 - **Yapılacaklar:** `notification_db`: `processed_messages (consumer, message_id PK)`, `email_dispatch (email_key UNIQUE, status SENDING|SENT)`. `mock_emails (id, email_key, to_address, subject, body, sent_at)` (UNIQUE yok, çift gönderim görünür olsun). `EmailSender` arayüzü ve tek uygulaması `MockEmailSender` (`app.external.email.mode=mock`, varsayılan): e-postayı `mock_emails`'e yazar ve loglar, SMTP yok. Ayarlar `app.mock.email.*` ve `POST /internal/mock/email/config` (`failRate`, `latencyMs`). `GET /internal/mock/emails?orderId=` gönderilenleri listeler (iki endpoint `X-Internal-Token` ister). `order-events` consumer'ı `OrderPaid` olayında `EmailSender` ile bilet e-postası yollar. `email_key = orderId:TICKET`. Spring Kafka `DefaultErrorHandler`: 5 deneme, üstel bekleme, ardından `order-events.DLT`. Gönderim ile commit arasındaki çökme için `SENDING` kayıtları yeniden denemede kontrol edilir.
 - **Dokunulacak:** `notification-service/`.
 - **Verify:** `./gradlew :notification-service:test --tests '*NotificationIT'`. Testler: `OrderPaid` `mock_emails`'te bir kayıt üretir. Aynı mesaj iki kez işlenirse kayıt sayısı 1 kalır. `failRate=1` ile kısa bir e-posta kesintisi (retry süresi içinde) simüle edilip sonra `0` yapılırsa bekleyen mesaj teslim edilir. Zehirli mesaj 5 denemeden sonra `order-events.DLT`'ye düşer.
 
-- [ ] **T28: `invoice-service`**
+- [x] **T28: `invoice-service`**
 - **Amaç:** Siparişe tek fatura.
 - **Yapılacaklar:** `invoice_db`: `invoices (id, order_id UNIQUE, invoice_no bigint sequence, amount_cents, created_at)` ve `processed_messages`. `OrderPaid` tüketir, idempotent fatura üretir. `GET /invoices/by-order/{orderId}`.
 - **Dokunulacak:** `invoice-service/`.
 - **Verify:** `./gradlew :invoice-service:test --tests '*InvoiceIT'`. Aynı olay iki kez gelse tek fatura vardır. Fatura numaraları artan ve benzersizdir.
 
-- [ ] **T29: `reporting-service`**
+- [x] **T29: `reporting-service`**
 - **Amaç:** Yakın gerçek zamanlı satış raporu.
 - **Yapılacaklar:** `reporting_db`: `sales_by_minute (event_id, minute, orders_count, seats_count, revenue_cents, PK(event_id, minute))` ve `processed_messages`. `OrderPaid` tüketir ve upsert eder. `GET /reports/sales?eventId=`.
 - **Dokunulacak:** `reporting-service/`.

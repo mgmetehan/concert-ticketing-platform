@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Uçtan uca mutlu yol, edge (8080) üzerinden: dev-token → kuyruk (captcha) → accessToken → hold → ödeme →
-# (mock webhook ya da reconciliation) → order PAID, biletler, invariantlar.
+# (mock webhook ya da reconciliation) → order PAID, biletler, fatura/e-posta/rapor, invariantlar.
 # Önkoşul: docker altyapısı (make up) ve seed edilmiş etkinlik (make seed). Uygulamalar ya `--profile apps` ile
 # container'larda ya da host'ta çalışır; eksik olanları script host'ta başlatır ve işi bitince durdurur.
 # Ortam: API_URL (varsayılan edge http://localhost:8080), QUEUE_URL (internal uç, varsayılan :8101), EVENT_ID (1).
@@ -26,13 +26,13 @@ healthy() { curl -sf "http://localhost:$1/actuator/health" | grep -q '"status":"
 need=""
 healthy 8888 || need="config-server $need"
 healthy 8761 || need="$need discovery-server"
-for pair in 8100:api-gateway 8101:queue-service 8102:catalog-service 8103:booking-service 8104:payment-service; do
+for pair in 8100:api-gateway 8101:queue-service 8102:catalog-service 8103:booking-service 8104:payment-service 8105:notification-service 8106:invoice-service 8107:reporting-service; do
   healthy "${pair%%:*}" || need="$need ${pair##*:}"
 done
 if [ -n "$need" ]; then
   ./scripts/local-run.sh start $need >/dev/null || fail "servisler başlamadı: $need"
   STARTED="$need"
-  for port in 8100 8101 8102 8103 8104; do
+  for port in 8100 8101 8102 8103 8104 8105 8106 8107; do
     for _ in $(seq 1 90); do healthy $port && break; sleep 2; done
     healthy $port || fail "port $port ayağa kalkmadı"
   done
@@ -116,6 +116,20 @@ payments=$(docker exec -i ctp-postgres psql -U ticketing -d payment_db -tAc "sel
 [ "$payments" = "1" ] || fail "SUCCEEDED ödeme sayısı $payments, 1 olmalıydı"
 echo "ok: 2 bilet, 2 SOLD koltuk, 1 ödeme"
 
-# 5. değişmez kurallar
+# 5. ödeme sonrası asenkron akış (Kafka, birkaç sn): tek fatura, tek bilet e-postası, rapora yansıma
+INV=""; MAILS=0; SALES=0
+for _ in $(seq 1 40); do
+  INV=$(curl -s "http://localhost:8106/invoices/by-order/$ORDER" | jq -r '.data.invoiceNo // empty')
+  MAILS=$(curl -s "http://localhost:8105/internal/mock/emails?orderId=$ORDER" -H "X-Internal-Token: $APP_INTERNAL_TOKEN" | jq -r '.data | length')
+  SALES=$(curl -s "http://localhost:8107/reports/sales?eventId=$EVENT_ID" | jq -r '.data.ordersCount')
+  [ -n "$INV" ] && [ "$MAILS" = "1" ] && [ "${SALES:-0}" -ge 1 ] && break
+  sleep 1
+done
+[ -n "$INV" ] || fail "fatura oluşmadı"
+[ "$MAILS" = "1" ] || fail "bilet e-postası sayısı $MAILS, 1 olmalıydı"
+[ "${SALES:-0}" -ge 1 ] || fail "satış raporuna yansımadı"
+echo "ok: fatura no=$INV, 1 e-posta, rapor siparişi sayıyor"
+
+# 6. değişmez kurallar
 make -s invariants || fail "invariant ihlali"
 echo "PASS"
