@@ -24,6 +24,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("update Order o set o.status = :to, o.updatedAt = current_timestamp where o.id = :id and o.status = :from")
     int transition(@Param("id") Long id, @Param("from") OrderStatus from, @Param("to") OrderStatus to);
 
+    /** HELD → PAYMENT_PENDING, yalnızca süre dolmadıysa (sweeper'ın expireIfStale'i ile karşılıklı dışlayıcı). */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            update orders set status = 'PAYMENT_PENDING', updated_at = now()
+             where id = :id and status = 'HELD' and hold_expires_at > now()""", nativeQuery = true)
+    int beginPayment(@Param("id") Long id);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update Order o set o.holdExpiresAt = :at, o.updatedAt = current_timestamp where o.id = :id")
     int updateHoldExpiresAt(@Param("id") Long id, @Param("at") Instant at);

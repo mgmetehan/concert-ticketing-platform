@@ -3,6 +3,8 @@ spring:
   cloud:
     config:
       enabled: false
+  jpa:
+    open-in-view: false
 eureka:
   client:
     enabled: false

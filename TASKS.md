@@ -158,7 +158,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `payment-service/.../provider`, `.../provider/mock`, `.../controller/internal`.
 - **Verify:** `./gradlew :payment-service:test --tests '*MockPaymentProviderTest'`. Testler: aynı `idempotencyKey` ikinci kez yeni ödeme yaratmaz. `dropWebhookRate=1` iken callback gelmez ama `getStatus` sonucu döner. `duplicateWebhookRate=1` iken callback iki kez gider. `timeoutRate=1` iken çağıran timeout görür ama `getStatus` `SUCCEEDED` döner.
 
-- [ ] **T18: Ödeme başlatma**
+- [x] **T18: Ödeme başlatma**
 - **Amaç:** Çift tıklamaya dayanıklı ödeme başlangıcı.
 - **Yapılacaklar:** `payment_db` Flyway: `payments`, `payment_events`, `outbox`, `shedlock`. `POST /orders/{orderId}/payments` (`Idempotency-Key` zorunlu, 202 döner). Akış: `payments` tablosuna `INSERT ... ON CONFLICT DO NOTHING`, çakışmada kayıtlı durumu döner. Yeni insert ise OpenFeign ile (`@FeignClient(name = "booking-service")`, Eureka adıyla, statik URL yok) `booking-service` `POST /internal/orders/{id}/begin-payment` çağrılır (CAS `HELD → PAYMENT_PENDING`, süresi dolmuşsa 410). Ardından `PaymentProviderClient.charge` aynı idempotency key'iyle çağrılır. Timeout olursa ödeme `PENDING` kalır, yeni ödeme başlatılmaz. `booking-service` tarafında `begin-payment` endpoint'i `X-Internal-Token` ile korunur.
 - **Dokunulacak:** `payment-service/`, `booking-service/.../controller/internal`.

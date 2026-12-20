@@ -24,3 +24,7 @@ Her varsayım tek cümle.
 (İlgisiz ölü kod gözlemleri buraya.)
 - T17: `getStatus` için ek bir mock ayarı `statusUnknownRate` eklendi (T21'in "sağlayıcı belirsiz dönerse" senaryosu için); `timeoutRate` yalnızca `charge`'ı etkiler, çünkü T17 testi timeout sonrası `getStatus`'un `SUCCEEDED` dönmesini ister.
 - T17: Mock webhook `eventId`'si `evt_<providerRef>`'tir; tekrar ve yinelenen gönderimler aynı `provider_event_id`'yi taşır, böylece `payment_events` UNIQUE'i tekilleştirir. Başarısız (decline) ödeme için de webhook gider.
+- T18: `payments.amount_cents` INITIATED anında bilinmediği için null'a izin verir; `begin-payment` yanıtındaki `totalCents` ile `PENDING` geçişinde yazılır. Akış spec sırasını izler: önce `INSERT ... ON CONFLICT DO NOTHING`, çakışmadaki kayıt (aynı key ya da aynı order'daki aktif ödeme) olduğu gibi döner.
+- T18: `begin-payment` hata verirse (410/409/5xx) ödeme `INITIATED → FAILED` yapılır ve kullanıcı yeni key ile tekrar deneyebilir. Okuma timeout'unda booking tarafı `PAYMENT_PENDING`'e geçmiş olabilir; `begin-payment` idempotent olduğu için tekrar güvenlidir.
+- T18: `PAYMENT_PENDING` koltukları PG'de `hold_expires_at = now() + 100 yıl`, Redis'te 36.500 gün TTL ile dondurulur; `orders.hold_expires_at` özgün süreyi korur (T20 `PAYMENT_PENDING → HELD` dönüşünde koltuk süresi buradan geri yazılır).
+- Gözlem (T18): `begin-payment` sonrası hiç tahsilat denenmeden kalan `PAYMENT_PENDING` order (ör. payment-service çökmesi) şimdilik elle ya da T21'de ele alınmalı; sweeper `PAYMENT_PENDING`'e dokunmaz.

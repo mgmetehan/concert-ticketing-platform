@@ -1,10 +1,21 @@
 server:
   port: 8104
 spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
   datasource:
     url: ${infra.postgres.url}/payment_db
     username: ticketing
     password: ${POSTGRES_PASSWORD}
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 1000
+            read-timeout: 3000
 
 app:
   external:
