@@ -2,6 +2,7 @@ package com.concertticketing.payment.repository;
 
 import com.concertticketing.payment.entity.Payment;
 import com.concertticketing.payment.entity.PaymentStatus;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -63,4 +64,20 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = "update payments set provider_ref = :ref where id = :id and provider_ref is null", nativeQuery = true)
     int attachProviderRef(@Param("id") Long id, @Param("ref") String providerRef);
+
+    /**
+     * Kontrol zamanı gelen PENDING ödemeler. Deneme sayısı ve son deneme zamanı payment_events'teki RECONCILE_CHECK
+     * kayıtlarından türer (ek kolon yok): ilk kontrol {@code g1}, ikincisi {@code g2}, sonrakiler {@code g3} sn sonra.
+     */
+    @Query(value = """
+            select p.* from payments p
+             where p.status = 'PENDING'
+               and now() - coalesce((select max(e.received_at) from payment_events e
+                                      where e.payment_id = p.id and e.type = 'RECONCILE_CHECK'), p.created_at)
+                   >= make_interval(secs => case (select count(*) from payment_events e
+                                                   where e.payment_id = p.id and e.type = 'RECONCILE_CHECK')
+                                          when 0 then :g1 when 1 then :g2 else :g3 end)
+             order by p.created_at limit :limit""", nativeQuery = true)
+    List<Payment> findDueForReconciliation(@Param("g1") int g1, @Param("g2") int g2, @Param("g3") int g3,
+                                           @Param("limit") int limit);
 }

@@ -1,11 +1,13 @@
 package com.concertticketing.booking.service;
 
+import com.concertticketing.booking.client.PaymentClient;
 import com.concertticketing.booking.dto.OrderDto;
 import com.concertticketing.booking.entity.Order;
 import com.concertticketing.booking.entity.OrderStatus;
 import com.concertticketing.booking.outbox.OutboxWriter;
 import com.concertticketing.booking.repository.EventSeatRepository;
 import com.concertticketing.booking.repository.OrderRepository;
+import com.concertticketing.booking.repository.redis.PaymentCheckThrottle;
 import com.concertticketing.booking.repository.redis.RedisSeatInventoryRepository;
 import com.concertticketing.common.event.EventTypes;
 import com.concertticketing.common.event.HoldExpiredEvent;
@@ -15,9 +17,11 @@ import com.concertticketing.common.exception.GoneException;
 import com.concertticketing.common.exception.NotFoundException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrderLifecycleServiceImpl implements OrderLifecycleService {
@@ -28,6 +32,8 @@ public class OrderLifecycleServiceImpl implements OrderLifecycleService {
     private final EventSeatRepository eventSeatRepository;
     private final RedisSeatInventoryRepository inventory;
     private final OutboxWriter outbox;
+    private final PaymentClient paymentClient;
+    private final PaymentCheckThrottle paymentCheckThrottle;
 
     @Override
     @Transactional(noRollbackFor = GoneException.class)
@@ -59,11 +65,24 @@ public class OrderLifecycleServiceImpl implements OrderLifecycleService {
         return new OrderDto(cancelled, seatIds);
     }
 
+    /** Bilinçli olarak @Transactional değil: ödeme servisi çağrısı DB bağlantısını tutmamalı. */
     @Override
-    @Transactional(readOnly = true)
     public OrderDto getOrder(long orderId, String userId) {
         Order order = findOwned(orderId, userId);
+        if (order.getStatus() == OrderStatus.PAYMENT_PENDING && paymentCheckThrottle.tryAcquire(orderId)) {
+            askPaymentService(orderId);
+            order = findOwned(orderId, userId);
+        }
         return new OrderDto(order, eventSeatRepository.findSeatIdsByOrderId(orderId));
+    }
+
+    /** Callback kaybolmuşsa polling sonucu çabuklaştırır; hata kullanıcıya yansımaz (sonuç Kafka'dan da gelir). */
+    private void askPaymentService(long orderId) {
+        try {
+            paymentClient.checkByOrder(orderId);
+        } catch (RuntimeException e) {
+            log.warn("Payment check for order {} failed: {}", orderId, e.toString());
+        }
     }
 
     @Override

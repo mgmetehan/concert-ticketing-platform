@@ -9,6 +9,10 @@ eureka:
   client:
     enabled: false
 app:
+  payment:
+    unknown-after-minutes: 0
+    reconcile:
+      intervals-seconds: [0, 0, 0]
   security:
     internal-token: test-internal-token
     webhook-secret: test-webhook-secret

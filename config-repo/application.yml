@@ -1,5 +1,12 @@
 # Tüm servislerin ortak ayarları. Gizli değer yok: gizliler ${ENV_ADI} placeholder'ıdır, istemcide çözülür.
 spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 1000
+            read-timeout: 3000
   kafka:
     consumer:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer

@@ -20,4 +20,13 @@ public interface PaymentEventRepository extends JpaRepository<PaymentEvent, Long
             on conflict (provider_event_id) do nothing""", nativeQuery = true)
     int insertIfAbsent(@Param("paymentId") Long paymentId, @Param("eventId") String providerEventId,
                        @Param("type") String type, @Param("payload") String payload);
+
+    /** Reconciliation denemesini kayıt altına alır (deneme sayısı ve zamanı buradan türer). */
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            insert into payment_events (payment_id, provider_event_id, type)
+            values (:paymentId, 'recon-' || :paymentId || '-' || gen_random_uuid(), 'RECONCILE_CHECK')""",
+            nativeQuery = true)
+    int recordCheck(@Param("paymentId") Long paymentId);
 }

@@ -9,20 +9,16 @@ spring:
     url: ${infra.postgres.url}/payment_db
     username: ticketing
     password: ${POSTGRES_PASSWORD}
-  cloud:
-    openfeign:
-      client:
-        config:
-          default:
-            connect-timeout: 1000
-            read-timeout: 3000
-
 app:
   external:
     payment:
       mode: mock
   payment:
     unknown-after-minutes: 30
+    reconcile:
+      intervals-seconds: [60, 120, 300]
+      tick-ms: 5000
+      batch-size: 100
   mock:
     payment:
       latency-ms: 0

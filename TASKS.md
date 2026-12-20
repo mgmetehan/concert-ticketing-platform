@@ -180,7 +180,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `payment-service/.../webhook`, `booking-service/.../consumer`, `.../service`.
 - **Verify:** `./gradlew :booking-service:test --tests '*PaymentFinalizationIT'`. Testler: başarılı ödeme sonrası order `PAID`, `tickets` sayısı koltuk sayısına eşit, koltuklar `SOLD`. Aynı webhook veya aynı Kafka mesajı iki kez gelirse tek bilet seti oluşur. Geçersiz imza 401 döner. `EXPIRED` order için gelen başarı iade olayı üretir ve koltuk satılmaz.
 
-- [ ] **T21: Reconciliation ve `UNKNOWN`**
+- [x] **T21: Reconciliation ve `UNKNOWN`**
 - **Amaç:** Callback kaybolsa bile gerçeğe ulaşmak.
 - **Yapılacaklar:** `PaymentReconciler` (`@Scheduled`, ShedLock): 60 sn'den eski `PENDING` ödemeler için `PaymentProviderClient.getStatus` sorgusu, aralık 60 sn, 2 dk, 5 dk. Sonuç T20'deki aynı yoldan işlenir. 30 dk (config) sonra belirsizse ödeme `UNKNOWN` olur, metrik artar, koltuk bırakılmaz. `booking-service` `GET /orders/{id}` order `PAYMENT_PENDING` iken `payment-service` `POST /internal/payments/by-order/{id}/check` çağırır (order başına 5 sn'de en fazla 1).
 - **Dokunulacak:** `payment-service/.../job`, `booking-service/.../controller`.
