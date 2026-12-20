@@ -47,7 +47,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 
 ## Faz 1: Ortak modül, platform (Config Server, Eureka) ve katalog
 
-- [ ] **T04: `common` modülü**
+- [x] **T04: `common` modülü**
 - **Amaç:** Servisler arası ortak sözleşmeler.
 - **Yapılacaklar:** `ApiResponse`, `ErrorCode`, `BusinessException` ailesi (`ConflictException`, `GoneException`, `ValidationException`, `UnauthorizedException`), otomatik yapılandırılan `GlobalExceptionHandler` (`@RestControllerAdvice`), `IdempotencyHeaders` sabitleri, event sözleşmeleri (`EventEnvelope`, `OrderPaidEvent`, `HoldExpiredEvent`, `HoldReleasedEvent`, `PaymentSucceededEvent`, `PaymentFailedEvent`, `RefundRequestedEvent`), `TokenSigner` (HMAC-SHA256, `kid` ile anahtar döndürme, expiry), `OutboxPoller` için `OutboxStore` arayüzü.
 - **Dokunulacak:** `common/`.

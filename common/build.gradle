@@ -1,1 +1,14 @@
-// Ortak sözleşmeler (T04 doldurur). Boot plugin yok: düz kütüphane.
+// Ortak sözleşmeler. Boot plugin yok: düz kütüphane (jar).
+plugins { id 'java-library' }
+
+dependencies {
+    api 'tools.jackson.core:jackson-databind'
+    api 'com.fasterxml.jackson.core:jackson-annotations'
+    // servlet tabanlı servisler için GlobalExceptionHandler; gateway (reactive) bunu kullanmaz
+    compileOnly 'org.springframework.boot:spring-boot-starter-webmvc'
+    compileOnly 'org.springframework.boot:spring-boot-starter-validation'
+    compileOnly 'org.slf4j:slf4j-api'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    testImplementation 'org.springframework.boot:spring-boot-starter-validation'
+}
