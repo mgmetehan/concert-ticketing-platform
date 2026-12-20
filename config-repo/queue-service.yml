@@ -1,0 +1,12 @@
+server:
+  port: 8101
+
+app:
+  queue:
+    access-token-minutes: 15
+    claim-window-seconds: 180
+    active-cap: 200
+    lottery-window-seconds: 30
+  security:
+    internal-token: ${APP_INTERNAL_TOKEN}
+    token-signing-key: ${APP_TOKEN_SIGNING_KEY}

@@ -1,0 +1,6 @@
+server:
+  port: 8100
+
+app:
+  security:
+    token-signing-key: ${APP_TOKEN_SIGNING_KEY}

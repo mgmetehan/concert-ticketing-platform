@@ -12,3 +12,6 @@ Her varsayım tek cümle.
 ## Gözlemler
 
 (İlgisiz ölü kod gözlemleri buraya.)
+- `scripts/check-config-repo.sh` yalnızca anahtarı `password|secret|token|key` ile biten satırlara bakar, böylece `access-token-minutes` gibi sabitler gizli sayılmaz.
+- Config-repo'daki gizli placeholder'larda varsayılan değer yoktur (`${APP_INTERNAL_TOKEN}`); `make run` ve yerel script'ler `.env`'i yükler.
+- Adresler `infra.*` anahtarlarıyla profil dosyalarında tutulur, `<modül>.yml` bunları `${infra.postgres.url}/booking_db` gibi birleştirir.

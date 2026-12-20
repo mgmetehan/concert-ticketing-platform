@@ -1,0 +1,7 @@
+server:
+  port: 8102
+spring:
+  datasource:
+    url: ${infra.postgres.url}/booking_db
+    username: catalog_ro
+    password: ${CATALOG_RO_PASSWORD}

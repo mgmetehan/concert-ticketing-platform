@@ -1,0 +1,18 @@
+server:
+  port: 8103
+spring:
+  datasource:
+    url: ${infra.postgres.url}/booking_db
+    username: ticketing
+    password: ${POSTGRES_PASSWORD}
+
+app:
+  hold:
+    ttl-seconds: 600
+    redis-grace-seconds: 5
+    provisional-ttl-seconds: 30
+  max-seats-per-order: 4
+  security:
+    internal-token: ${APP_INTERNAL_TOKEN}
+    access-token:
+      enabled: false

@@ -1,0 +1,16 @@
+# Container içinde çalışan uygulamalar (--profile apps): container-içi adresler
+infra:
+  postgres:
+    url: jdbc:postgresql://postgres:5432
+  redis-queue:
+    host: redis-queue
+    port: 6379
+  redis-inventory:
+    host: redis-inventory
+    port: 6379
+  eureka:
+    url: http://discovery-server:8761/eureka
+
+spring:
+  kafka:
+    bootstrap-servers: kafka:9092

@@ -50,4 +50,4 @@ load:
 # host'ta tek uygulama: make run SVC=booking-service
 run: wait-infra
 	@test -n "$(SVC)" || (echo "SVC=<modül> gerekli"; exit 1)
-	./gradlew :$(SVC):bootRun --args='--spring.profiles.active=local'
+	set -a; . ./.env; set +a; ./gradlew :$(SVC):bootRun --args='--spring.profiles.active=local'

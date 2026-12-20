@@ -1,0 +1,7 @@
+server:
+  port: 8106
+spring:
+  datasource:
+    url: ${infra.postgres.url}/invoice_db
+    username: ticketing
+    password: ${POSTGRES_PASSWORD}

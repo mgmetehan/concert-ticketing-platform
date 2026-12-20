@@ -1,0 +1,7 @@
+server:
+  port: 8107
+spring:
+  datasource:
+    url: ${infra.postgres.url}/reporting_db
+    username: ticketing
+    password: ${POSTGRES_PASSWORD}

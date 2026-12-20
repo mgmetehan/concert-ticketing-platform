@@ -53,7 +53,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `common/`.
 - **Verify:** `./gradlew :common:test`. Testler: `TokenSigner` geçerli, bozuk imza, süresi dolmuş ve eski `kid` durumlarını doğrular. Handler her exception türünü beklenen HTTP koduna (409, 410, 422, 401) çevirir.
 
-- [ ] **T05: `config-server` ve `config-repo`**
+- [x] **T05: `config-server` ve `config-repo`**
 - **Amaç:** Tüm servislerin konfigürasyonunu merkezi, sürümlenebilir bir yerden sunmak.
 - **Yapılacaklar:**
   - `config-server` modülü (port 8888): `spring-cloud-config-server`, `native` profile, `spring.cloud.config.server.native.search-locations=file:${CONFIG_REPO_PATH:../config-repo}`. Kendi ayarları yerel `application.yml`'dedir: kendinden config çekmez, Eureka'ya kayıt olmaz. Actuator health açık. Git backend, Vault ve Spring Cloud Bus **yok**: config değişince istemci yeniden başlatılır.

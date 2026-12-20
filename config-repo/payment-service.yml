@@ -1,0 +1,17 @@
+server:
+  port: 8104
+spring:
+  datasource:
+    url: ${infra.postgres.url}/payment_db
+    username: ticketing
+    password: ${POSTGRES_PASSWORD}
+
+app:
+  external:
+    payment:
+      mode: mock
+  payment:
+    unknown-after-minutes: 30
+  security:
+    internal-token: ${APP_INTERNAL_TOKEN}
+    webhook-secret: ${APP_WEBHOOK_SECRET}

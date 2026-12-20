@@ -1,0 +1,14 @@
+server:
+  port: 8105
+spring:
+  datasource:
+    url: ${infra.postgres.url}/notification_db
+    username: ticketing
+    password: ${POSTGRES_PASSWORD}
+
+app:
+  external:
+    email:
+      mode: mock
+  security:
+    internal-token: ${APP_INTERNAL_TOKEN}

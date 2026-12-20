@@ -1,0 +1,16 @@
+# Host'ta çalışan uygulamalar (make run / make local-up): localhost adresleri
+infra:
+  postgres:
+    url: jdbc:postgresql://localhost:5432
+  redis-queue:
+    host: localhost
+    port: 6379
+  redis-inventory:
+    host: localhost
+    port: 6380
+  eureka:
+    url: http://localhost:8761/eureka
+
+spring:
+  kafka:
+    bootstrap-servers: localhost:9094

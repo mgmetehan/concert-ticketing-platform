@@ -1,9 +1,17 @@
+# Kendi ayarları yerel: kendinden config çekmez, Eureka'ya kayıt olmaz.
 spring:
   application:
     name: config-server
+  profiles:
+    active: native
   threads:
     virtual:
       enabled: true
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:${CONFIG_REPO_PATH:../config-repo}
 server:
   port: 8888
 management:
