@@ -29,7 +29,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
   - `docker exec ctp-redis-queue redis-cli ping` ve `docker exec ctp-redis-inventory redis-cli ping` `PONG` döner.
   - `docker exec ctp-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list` çıktısında `order-events`, `payment-events`, `order-events.DLT`, `payment-events.DLT` var.
 
-- [ ] **T02: İzleme UI'ları**
+- [x] **T02: İzleme UI'ları**
 - **Amaç:** Her altyapı bileşeni için izlenebilir bir UI.
 - **Yapılacaklar:** `kafka-ui`, `redisinsight`, `adminer` servislerini ekle. Kafka UI'ı `local` cluster'ına bağla. Healthcheck koyulabilen servislere koy, koyulamayanlara (imajda araç yoksa) not düş.
 - **Dokunulacak:** `docker-compose.yml`.

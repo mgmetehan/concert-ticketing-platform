@@ -85,8 +85,62 @@ services:
       - ./infra/kafka/create-topics.sh:/init/create-topics.sh:ro
     restart: "no"
 
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    container_name: ctp-kafka-ui
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    ports:
+      - "${KAFKA_UI_PORT:-8089}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  redisinsight:
+    image: redis/redisinsight:3.12.0
+    container_name: ctp-redisinsight
+    depends_on:
+      redis-queue:
+        condition: service_healthy
+      redis-inventory:
+        condition: service_healthy
+    ports:
+      - "${REDISINSIGHT_PORT:-5540}:5540"
+    volumes:
+      - redisinsight-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5540/api/health/"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  adminer:
+    image: adminer:5
+    container_name: ctp-adminer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: ${ADMINER_DEFAULT_SERVER:-postgres}
+    ports:
+      - "${ADMINER_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 volumes:
   pgdata:
   redisq-data:
   redisinv-data:
   kafka-data:
+  redisinsight-data:
