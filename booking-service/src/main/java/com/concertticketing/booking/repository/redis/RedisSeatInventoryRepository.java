@@ -1,5 +1,6 @@
 package com.concertticketing.booking.repository.redis;
 
+import com.concertticketing.common.util.SeatKeys;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Collection;
@@ -19,7 +20,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class RedisSeatInventoryRepository {
 
-    public static final String SOLD = "SOLD";
+    public static final String SOLD = SeatKeys.SOLD;
 
     private final StringRedisTemplate redis;
     private final DefaultRedisScript<List> tryHoldScript = script("lua/try_hold.lua", List.class);
@@ -33,7 +34,7 @@ public class RedisSeatInventoryRepository {
     }
 
     public static String key(long eventId, long seatId) {
-        return "seat:" + eventId + ":" + seatId;
+        return SeatKeys.key(eventId, seatId);
     }
 
     /** All-or-nothing. @return çakışan seatId'ler; boşsa hepsi holdId ile yazılmıştır. */

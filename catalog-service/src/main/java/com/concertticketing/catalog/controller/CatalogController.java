@@ -2,6 +2,8 @@ package com.concertticketing.catalog.controller;
 
 import com.concertticketing.catalog.dto.SeatMapPayload;
 import com.concertticketing.catalog.service.CatalogService;
+import com.concertticketing.catalog.snapshot.AvailabilitySnapshot;
+import com.concertticketing.catalog.snapshot.AvailabilitySnapshotService;
 import com.concertticketing.common.api.ApiResponse;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ public class CatalogController {
     private static final CacheControl IMMUTABLE = CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable();
 
     private final CatalogService catalogService;
+    private final AvailabilitySnapshotService snapshotService;
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> getEvent(@PathVariable Long id) {
@@ -39,5 +42,17 @@ public class CatalogController {
         }
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
                 .eTag(payload.getEtag()).cacheControl(IMMUTABLE).body(payload.getJson());
+    }
+
+    /** Doluluk bitmap'i (2 bit/koltuk), gzip'li; 1 sn'lik snapshot'tan bellekten döner, edge 2 sn micro-cache yapar. */
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<byte[]> getAvailability(@PathVariable Long id) {
+        AvailabilitySnapshot snapshot = snapshotService.get(id);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header("Content-Encoding", "gzip")
+                .header("X-Snapshot-Version", String.valueOf(snapshot.getVersion()))
+                .header("X-Generated-At", snapshot.getGeneratedAt().toString())
+                .cacheControl(CacheControl.maxAge(Duration.ofSeconds(2)).cachePublic())
+                .body(snapshot.getGzipBitmap());
     }
 }

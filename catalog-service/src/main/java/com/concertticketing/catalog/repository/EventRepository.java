@@ -18,4 +18,8 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             where es.event_id = :eventId
             order by s.id""", nativeQuery = true)
     List<SeatGeometryView> findSeatGeometry(@Param("eventId") Long eventId);
+
+    /** Snapshot indeksleri seatmap ile aynı sırada olmalı (seat id artan). */
+    @Query(value = "select seat_id from event_seats where event_id = :eventId order by seat_id", nativeQuery = true)
+    List<Long> findSeatIds(@Param("eventId") Long eventId);
 }

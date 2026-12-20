@@ -10,3 +10,6 @@ spring:
 eureka:
   client:
     enabled: false
+app:
+  jobs:
+    enabled: false   # snapshot job testlerde elle çağrılır

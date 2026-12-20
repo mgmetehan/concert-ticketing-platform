@@ -140,7 +140,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `booking-service/.../job`, `.../service`, `.../controller/internal`.
 - **Verify:** `./gradlew :booking-service:test --tests '*SweeperIT' --tests '*InventoryRebuildIT'`. Testler: süresi dolan order `EXPIRED` olur ve koltuk yeniden satılabilir. `redis-inventory` `FLUSHALL` sonrası rebuild hold ve satılmış koltukları geri getirir. Sweeper `PAYMENT_PENDING` order'ı değiştirmez.
 
-- [ ] **T16: Doluluk snapshot'ı**
+- [x] **T16: Doluluk snapshot'ı**
 - **Amaç:** Haritanın ucuz ve tutarlı doluluk bilgisi.
 - **Yapılacaklar:** `catalog-service` içinde her saniye `redis-inventory` anahtarlarını pipeline'lı `MGET` ile (50.000 anahtar, 5 batch) okuyup koltuk başına 2 bit (0 boş, 1 tutuluyor, 2 satıldı) kodlayan snapshot job'u. `GET /events/{id}/availability` snapshot'ı bellekten gzip'li döner. Header'lar: `X-Snapshot-Version`, `X-Generated-At`, `Cache-Control: public, max-age=2`. Edge'de `/availability` için 2 sn micro-cache ekle.
 - **Dokunulacak:** `catalog-service/.../snapshot`, `infra/edge/nginx.conf`.

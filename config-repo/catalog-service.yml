@@ -11,3 +11,7 @@ spring:
     url: ${infra.postgres.url}/booking_db
     username: catalog_ro
     password: ${CATALOG_RO_PASSWORD}
+
+app:
+  snapshot:
+    interval-ms: 1000

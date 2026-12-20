@@ -25,6 +25,16 @@ first=$(status "$URL"); second=$(status "$URL")
 [ "$second" = "HIT" ] || fail "ikinci istek HIT olmalıydı, geldi: '$second'"
 echo "ok: seatmap MISS -> HIT"
 
+# availability: 2 sn micro-cache (cb: taze anahtar). İlk istek MISS, 2 sn içinde HIT, 3 sn sonra MISS/EXPIRED.
+AV="$EDGE/api/catalog/events/1/availability?cb=$(date +%s%N)"
+a1=$(status "$AV"); a2=$(status "$AV")
+[ "$a1" = "MISS" ] || fail "availability ilk istek MISS olmalıydı, geldi: '$a1'"
+[ "$a2" = "HIT" ] || fail "availability 2 sn içinde HIT olmalıydı, geldi: '$a2'"
+sleep 3
+a3=$(status "$AV")
+case "$a3" in MISS|EXPIRED) ;; *) fail "availability 3 sn sonra MISS/EXPIRED olmalıydı, geldi: '$a3'";; esac
+echo "ok: availability MISS -> HIT -> $a3 (3 sn sonra)"
+
 for path in /api/queue/x /api/booking/x /api/payments/x; do
   s=$(status "$EDGE$path"); [ "$s" != "HIT" ] || fail "$path cache'lendi"
 done

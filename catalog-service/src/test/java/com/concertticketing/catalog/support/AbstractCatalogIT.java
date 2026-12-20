@@ -8,6 +8,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.MountableFile;
 
 /**
@@ -24,8 +25,12 @@ public abstract class AbstractCatalogIT {
             .withCopyFileToContainer(MountableFile.forClasspathResource("V1__init.sql"),
                     "/docker-entrypoint-initdb.d/02-schema.sql");
 
+    protected static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4-alpine")
+            .withExposedPorts(6379);
+
     static {
         POSTGRES.start();
+        REDIS.start();
     }
 
     @DynamicPropertySource
@@ -33,6 +38,8 @@ public abstract class AbstractCatalogIT {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", () -> "catalog_ro");
         registry.add("spring.datasource.password", () -> "catalog_ro");
+        registry.add("infra.redis-inventory.host", REDIS::getHost);
+        registry.add("infra.redis-inventory.port", () -> REDIS.getMappedPort(6379));
     }
 
     /** Veri yazmak için süper kullanıcı bağlantısı (uygulamanın catalog_ro'su yazamaz). */
