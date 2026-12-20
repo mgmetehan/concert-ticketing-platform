@@ -5,3 +5,7 @@ spring:
     url: ${infra.postgres.url}/invoice_db
     username: ticketing
     password: ${POSTGRES_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
