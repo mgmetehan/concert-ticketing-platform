@@ -186,7 +186,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `payment-service/.../job`, `booking-service/.../controller`.
 - **Verify:** `./gradlew :payment-service:test --tests '*ReconciliationIT'` (aralıklar test config'iyle kısaltılır). `dropWebhookRate=1` iken ödeme reconciliation ile `SUCCEEDED` olur ve order `PAID` olur. Mock sürekli belirsiz dönerse ödeme `UNKNOWN` olur ve koltuk `PAYMENT_PENDING` kalır, sweeper bırakmaz.
 
-- [ ] **T22: Yarış testleri ve invariant kontrolü**
+- [x] **T22: Yarış testleri ve invariant kontrolü**
 - **Amaç:** Değişmez kuralın otomatik denetimi.
 - **Yapılacaklar:** `ExpiryVsPaymentRaceIT`: sweeper ile `begin-payment` 200 iterasyon eş zamanlı yarışır, her iterasyonda yalnızca biri kazanır. `scripts/invariant-check.sql` yaz (CLAUDE.md §5'te tanımlı 5 sorgu; ihlal yoksa hiç satır döner), `make invariants` hedefini bağla. `scripts/e2e-happy-path.sh`: hold, ödeme, webhook, bilet akışını `curl` ile koşar.
 - **Dokunulacak:** `booking-service/src/test`, `scripts/`, `Makefile`.

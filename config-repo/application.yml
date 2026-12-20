@@ -1,6 +1,9 @@
 # Tüm servislerin ortak ayarları. Gizli değer yok: gizliler ${ENV_ADI} placeholder'ıdır, istemcide çözülür.
 spring:
   cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s
     openfeign:
       client:
         config:
@@ -40,6 +43,8 @@ management:
       application: ${spring.application.name}
 
 eureka:
+  client:
+    registry-fetch-interval-seconds: 5
   instance:
     prefer-ip-address: true
     lease-renewal-interval-in-seconds: 5

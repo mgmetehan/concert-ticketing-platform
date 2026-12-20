@@ -37,7 +37,8 @@ seed:
 
 # çıktı boş olmalı
 invariants:
-	@$(PSQL) -v ON_ERROR_STOP=1 < scripts/invariant-check.sql
+	@out="$$($(PSQL) -v ON_ERROR_STOP=1 -tA < scripts/invariant-check.sql)" || exit 1; \
+	if [ -n "$$out" ]; then echo "INVARIANT VIOLATIONS:"; echo "$$out"; exit 1; fi; echo "invariants OK"
 
 e2e:
 	./scripts/e2e-happy-path.sh
