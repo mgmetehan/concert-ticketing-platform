@@ -115,7 +115,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `booking-service/.../repository/redis`, `.../resources/lua`.
 - **Verify:** `./gradlew :booking-service:test --tests '*RedisSeatInventoryIT'`. Testler: (a) 4 koltuktan biri doluysa hiçbiri yazılmaz. (b) aynı `holdId` tekrar OK. (c) `release` yalnızca sahibi için çalışır. (d) TTL milisaniye hassasiyetiyle ayarlanır. (e) 200 thread aynı koltuğa denerse tam 1 kazanan çıkar.
 
-- [ ] **T13: PostgreSQL CAS katmanı**
+- [x] **T13: PostgreSQL CAS katmanı**
 - **Amaç:** Son söz sahibi katmanın koşullu güncellemesi.
 - **Yapılacaklar:** `EventSeatRepository` içinde `@Modifying @Query` ile `holdSeats` (koşul: `AVAILABLE` veya süresi dolmuş `HELD`), `markSold`, `releaseByOrder`. Etkilenen satır sayısı istenen sayıya eşit değilse servis transaction'ı rollback eder.
 - **Dokunulacak:** `booking-service/.../repository/EventSeatRepository.java`, `.../service`.
