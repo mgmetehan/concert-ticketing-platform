@@ -5,10 +5,24 @@ spring:
     url: ${infra.postgres.url}/notification_db
     username: ticketing
     password: ${POSTGRES_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
 
 app:
   external:
     email:
       mode: mock
+  mock:
+    email:
+      fail-rate: 0
+      latency-ms: 0
+  kafka:
+    retry:
+      max-attempts: 5
+      initial-ms: 1000
+      multiplier: 2.0
+      max-ms: 30000
   security:
     internal-token: ${APP_INTERNAL_TOKEN}

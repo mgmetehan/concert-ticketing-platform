@@ -1,8 +1,18 @@
-# Testler Config Server ve Eureka olmadan koşar (config import ana application.yml'de test profilinde kapalıdır).
+# Testler Config Server ve Eureka olmadan koşar. Ortak Kafka ayarları config-repo'dan okunur (kopya yok);
+# Kafka adresi, veritabanı ve kısa yeniden deneme süreleri NotificationIT'te verilir.
 spring:
+  config:
+    import: file:../config-repo/application.yml
   cloud:
     config:
       enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
 eureka:
   client:
     enabled: false
+app:
+  security:
+    internal-token: test-internal-token
