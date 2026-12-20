@@ -80,3 +80,7 @@ Reactive, katman kuralları burada geçerli değildir. `filter/JwtAuthFilter`, `
 - [scripts/chaos/_lib.sh](../scripts/chaos/_lib.sh), sonra `01` ile `08` arası senaryolar. Her biri bir arızayı gerçekten yaratıp sistemin davranışını doğrular, sonunda `make invariants` çalıştırır.
 - [loadtest/load.js](../loadtest/load.js), [loadtest/seed-event.sql](../loadtest/seed-event.sql), [scripts/load.sh](../scripts/load.sh). Ölçümler ve 5.000 yerine neden 1.500 kullanıcı koşulduğu ASSUMPTIONS içinde (T32).
 - [runbook.md](runbook.md): üç zayıf nokta için ilk müdahale. Önceki her şeyi bildiğinizi varsaydığı için en sona bırakın.
+
+## Mülakat hazırlığı
+
+Mülakat materyali `docs/` dışında, ayrı [interview/](../interview/README.md) klasöründedir: system design çalışması ([md](../interview/system-design-interview.md), [PDF](../interview/system-design-interview.pdf)) ve bu repodan çıkarılmış sorular ([interview-questions.md](../interview/interview-questions.md)).
