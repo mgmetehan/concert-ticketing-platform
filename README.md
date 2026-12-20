@@ -2,6 +2,7 @@
 
 50.000 koltuklu stadyum, satış 20:00'da açılır, 1 milyon kullanıcı aynı anda gelir. Aynı koltuk iki kişiye satılmaz.
 Proje kuralları için `CLAUDE.md`, görev listesi için `TASKS.md`, ayrıntılı brief için `docs/brief.md`.
+Mimari: `docs/architecture.md`, kararlar: `docs/adr/`, işletim: `docs/runbook.md`, varsayımlar: `docs/ASSUMPTIONS.md`.
 
 ## Önkoşullar
 

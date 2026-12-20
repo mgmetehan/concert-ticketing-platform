@@ -272,7 +272,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `loadtest/`, `docker-compose.yml`, `Makefile`.
 - **Verify:** `make load` k6 eşiklerini geçer (exit 0) ve ardından `make invariants` hiç satır döndürmez.
 
-- [ ] **T33: Dokümantasyon ve kabul**
+- [x] **T33: Dokümantasyon ve kabul**
 - **Amaç:** Projeyi kapatmak.
 - **Yapılacaklar:** `docs/architecture.md` (ASCII akış diyagramları), `docs/adr/` altında 9 kısa karar kaydı (config-server ve Eureka, hold iki katmanı, state machine ve CAS, TTL ve grace, waiting room, outbox poller, payment idempotency, fail-closed, edge cache), `docs/runbook.md` (3 zayıf nokta için ilk müdahale ve metrikler), README son hâli, `TASKS.md` tümü işaretli.
 - **Dokunulacak:** `docs/`, `README.md`, `TASKS.md`.

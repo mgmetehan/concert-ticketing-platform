@@ -35,6 +35,9 @@ require_stack() {
   for port in 8100 8101 8102 8103 8104 8105 8106 8107 8761 8888; do
     ready "$port" || fail "yığın ayakta değil (port $port). Önce: docker compose --profile apps up -d --wait"
   done
+  if [ "$($PSQL_BOOKING -c "select count(*) from event_seats where event_id = $EVENT_ID")" -eq 0 ]; then
+    make -s seed >/tmp/chaos-seed.log 2>&1 || { tail -5 /tmp/chaos-seed.log; fail "make seed başarısız"; }
+  fi
   [ "$($PSQL_BOOKING -c "select count(*) from event_seats where event_id = $EVENT_ID")" -gt 0 ] || fail "etkinlik $EVENT_ID seed edilmemiş (make seed)"
 }
 

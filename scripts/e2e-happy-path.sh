@@ -49,6 +49,11 @@ if [ "$(probe)" != "200" ]; then
 fi
 
 n=$($PSQL -c "select count(*) from event_seats where event_id = $EVENT_ID") || fail "booking_db'ye erişilemedi (make up?)"
+if [ "${n:-0}" -eq 0 ]; then # temiz kurulum: seed yalnızca local profilde otomatik çalışır, container yığınında make seed gerekir
+  echo "etkinlik $EVENT_ID yok, make seed çalıştırılıyor"
+  make -s seed >/tmp/e2e-seed.log 2>&1 || { tail -5 /tmp/e2e-seed.log; fail "make seed başarısız"; }
+  n=$($PSQL -c "select count(*) from event_seats where event_id = $EVENT_ID")
+fi
 [ "${n:-0}" -gt 0 ] || fail "etkinlik $EVENT_ID seed edilmemiş (make seed)"
 
 USER="e2e-$(date +%s)-$RANDOM"
