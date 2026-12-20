@@ -35,7 +35,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `docker-compose.yml`.
 - **Verify:** `curl -s -o /dev/null -w "%{http_code}"` ile `localhost:8089`, `localhost:5540`, `localhost:8081` adreslerinin hepsi `200` döner. `curl -s localhost:8089/api/clusters` cluster'ı `online` gösterir.
 
-- [ ] **T03: Makefile, bekleme script'i ve README**
+- [x] **T03: Makefile, bekleme script'i ve README**
 - **Amaç:** Tek komutla başlatma ve port haritasının belgelenmesi.
 - **Yapılacaklar:**
   - Makefile hedefleri: `up`, `down`, `reset` (volume'larla birlikte siler), `ps`, `logs`, `wait-infra`, `psql`, `build`, `test`, `seed`, `invariants`, `e2e`, `chaos`, `load` ve `run SVC=<modül>` (önce `wait-infra` çalıştırır, sonra `./gradlew :<modül>:bootRun --args='--spring.profiles.active=local'`; böylece host'ta koşan uygulama altyapı hazır olmadan başlamaz).
