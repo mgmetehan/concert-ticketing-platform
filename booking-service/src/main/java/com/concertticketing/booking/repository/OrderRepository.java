@@ -40,4 +40,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
              where user_id = :userId and event_id = :eventId and status = 'HELD' and hold_expires_at < now()""",
             nativeQuery = true)
     List<Long> findStaleHeldIds(@Param("userId") String userId, @Param("eventId") Long eventId);
+
+    /** Süpürülecek order'lar: yalnızca HELD (PAYMENT_PENDING hold sayacını durdurur, dokunulmaz). */
+    @Query(value = """
+            select id from orders where status = 'HELD' and hold_expires_at < now()
+             order by hold_expires_at limit :limit""", nativeQuery = true)
+    List<Long> findExpiredHeldIds(@Param("limit") int limit);
 }

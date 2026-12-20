@@ -16,6 +16,10 @@ app:
     redis-grace-seconds: 5
     provisional-ttl-seconds: 30
   max-seats-per-order: 4
+  sweeper:
+    interval-ms: 30000
+  inventory:
+    rebuild-on-startup: true
   security:
     internal-token: ${APP_INTERNAL_TOKEN}
     access-token:

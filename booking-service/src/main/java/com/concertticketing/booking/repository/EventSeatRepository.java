@@ -65,4 +65,22 @@ public interface EventSeatRepository extends JpaRepository<EventSeat, EventSeatI
 
     @Query("select max(es.holdExpiresAt) from EventSeat es where es.orderId = :orderId")
     Instant findMaxHoldExpiry(@Param("orderId") Long orderId);
+
+    /**
+     * Redis yeniden inşası için tutulan koltuklar. ttlMs: kalan süre + grace; PAYMENT_PENDING için null (süresiz,
+     * ödeme sonuçlanana kadar bırakılmaz). Süresi dolmuş HELD koltuklar yazılmaz (zaten lazy yeniden alınabilir).
+     */
+    @Query(value = """
+            select es.event_id as eventId, es.seat_id as seatId, o.user_id as userId,
+                   o.idempotency_key as idempotencyKey,
+                   case when o.status = 'PAYMENT_PENDING' then null
+                        else (extract(epoch from (es.hold_expires_at - now())) * 1000)::bigint + :graceMs end as ttlMs
+              from event_seats es join orders o on o.id = es.order_id
+             where es.status = 'HELD' and (o.status = 'PAYMENT_PENDING' or es.hold_expires_at > now())""",
+            nativeQuery = true)
+    List<HeldSeatView> findHeldSeatsForRebuild(@Param("graceMs") long graceMs);
+
+    @Query(value = "select event_id as eventId, seat_id as seatId from event_seats where status = 'SOLD'",
+            nativeQuery = true)
+    List<SoldSeatView> findSoldSeats();
 }

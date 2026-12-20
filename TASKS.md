@@ -132,7 +132,7 @@ Format: her task'ta **Amaç**, **Yapılacaklar**, **Dokunulacak**, **Verify** bu
 - **Dokunulacak:** `booking-service/.../controller`, `.../service`, `.../dto`.
 - **Verify:** `./gradlew :booking-service:test --tests '*HoldApiIT'`. Testler: all-or-nothing (4 koltuktan biri alınamıyorsa diğer üçü tutulmaz), aynı `Idempotency-Key` ile tekrar aynı `orderId`'yi döner, PostgreSQL hatası enjekte edildiğinde Redis anahtarları temizlenir, geçici TTL (testte 2 sn) dolunca yetim anahtar kalkar, 100 kullanıcı 200 koltukta çakışan seçimlerle yarışırken hiçbir koltuk iki aktif order'da bulunmaz.
 
-- [ ] **T15: Sweeper ve Redis yeniden inşası**
+- [x] **T15: Sweeper ve Redis yeniden inşası**
 - **Amaç:** Süresi dolan hold'ların bırakılması ve Redis kaybından kurtulma.
 - **Yapılacaklar:**
   - `HoldExpirySweeper` (`@Scheduled` 30 sn, ShedLock JDBC): süresi dolmuş `HELD` order'ları `EXPIRED` yapar, koltukları serbest bırakır, outbox'a `HoldExpired` yazar. `PAYMENT_PENDING` order'lara dokunmaz.

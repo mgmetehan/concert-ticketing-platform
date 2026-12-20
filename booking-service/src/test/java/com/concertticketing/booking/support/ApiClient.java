@@ -42,7 +42,16 @@ public class ApiClient {
         return send("GET", "/orders/" + orderId, userId, null, null);
     }
 
+    public Resp internalPost(String path, String token) {
+        return send("POST", path, null, null, null, token);
+    }
+
     public Resp send(String method, String path, String userId, String idempotencyKey, String json) {
+        return send(method, path, userId, idempotencyKey, json, null);
+    }
+
+    public Resp send(String method, String path, String userId, String idempotencyKey, String json,
+                     String internalToken) {
         try {
             HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base + path))
                     .header("Content-Type", "application/json")
@@ -50,6 +59,9 @@ public class ApiClient {
                             : HttpRequest.BodyPublishers.ofString(json));
             if (userId != null) {
                 b.header("X-User-Id", userId);
+            }
+            if (internalToken != null) {
+                b.header("X-Internal-Token", internalToken);
             }
             if (idempotencyKey != null) {
                 b.header("Idempotency-Key", idempotencyKey);

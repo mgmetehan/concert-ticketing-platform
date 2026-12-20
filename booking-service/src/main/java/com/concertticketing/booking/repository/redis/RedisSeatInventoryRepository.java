@@ -1,11 +1,14 @@
 package com.concertticketing.booking.repository.redis;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.types.Expiration;
+import org.springframework.data.redis.connection.RedisStringCommands.SetOption;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Repository;
 
@@ -55,6 +58,24 @@ public class RedisSeatInventoryRepository {
 
     public void markSold(long eventId, Collection<Long> seatIds) {
         redis.execute(markSoldScript, keys(eventId, seatIds));
+    }
+
+    /** Rebuild: PostgreSQL'deki gerçeği yazar (koşulsuz). ttl null ise süresiz. Pipeline ile tek gidiş-dönüş. */
+    public void restoreHolds(List<RestoredHold> holds) {
+        if (holds.isEmpty()) {
+            return;
+        }
+        redis.executePipelined((org.springframework.data.redis.core.RedisCallback<Object>) connection -> {
+            for (RestoredHold h : holds) {
+                Expiration expiration = h.ttl() == null ? Expiration.persistent() : Expiration.milliseconds(h.ttl().toMillis());
+                connection.stringCommands().set(h.key().getBytes(StandardCharsets.UTF_8),
+                        h.holdId().getBytes(StandardCharsets.UTF_8), expiration, SetOption.UPSERT);
+            }
+            return null;
+        });
+    }
+
+    public record RestoredHold(String key, String holdId, Duration ttl) {
     }
 
     /** Test ve rebuild doğrulaması için ham değer (yoksa null). */

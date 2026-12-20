@@ -44,6 +44,8 @@ class CatalogApiIT extends AbstractCatalogIT {
         HttpResponse<String> r = get("/events/" + eventId + "/seatmap?v=1");
         assertThat(r.statusCode()).isEqualTo(200);
         assertThat(mapper.readTree(r.body()).get("seats")).hasSize(50_000);
+        assertThat(mapper.readTree(r.body()).at("/seats/0/r").asInt()).isPositive(); // projection alias eşleşmesi
+        assertThat(mapper.readTree(r.body()).at("/seats/0/t").asInt()).isBetween(1, 5);
         assertThat(r.headers().firstValue("Cache-Control").orElse(""))
                 .contains("public").contains("max-age=31536000").contains("immutable");
         assertThat(r.headers().firstValue("ETag")).isPresent();
