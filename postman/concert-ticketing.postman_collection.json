@@ -30,9 +30,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{queueInternal}}/internal/admin/queue/{{eventId}}/sale-start?at={{saleStartAt}}"
-            },
+            "url": "{{queueInternal}}/internal/admin/queue/{{eventId}}/sale-start?at={{saleStartAt}}",
             "description": "Satış başlangıcını 2 dakika öncesine ayarlar: çekiliş penceresi (30 sn) kapanmış olur, kuyruk FIFO çalışır. Gateway'den geçmez, X-Internal-Token ister.",
             "auth": {
               "type": "noauth"
@@ -73,9 +71,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{paymentInternal}}/internal/mock/payment/config"
-            },
+            "url": "{{paymentInternal}}/internal/mock/payment/config",
             "description": "Önceki hata enjeksiyonlarını temizler (timeout/webhook kaybı yok).",
             "body": {
               "mode": "raw",
@@ -113,9 +109,7 @@
           "request": {
             "method": "POST",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/dev-token?userId={{userId}}&registered=true"
-            },
+            "url": "{{baseUrl}}/api/auth/dev-token?userId={{userId}}&registered=true",
             "description": "IdP mock'u. Yalnızca local/docker profilinde. Her çalıştırmada yeni kullanıcı üretir (userId = alice-<zaman>).",
             "auth": {
               "type": "noauth"
@@ -157,9 +151,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/catalog/events/{{eventId}}"
-            },
+            "url": "{{baseUrl}}/api/catalog/events/{{eventId}}",
             "description": "Etkinlik bilgisi. `mapVersion` bir sonraki istekte kullanılır.",
             "auth": {
               "type": "noauth"
@@ -184,9 +176,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/catalog/events/{{eventId}}/seatmap?v={{mapVersion}}"
-            },
+            "url": "{{baseUrl}}/api/catalog/events/{{eventId}}/seatmap?v={{mapVersion}}",
             "description": "Ham JSON (zarf yok), hash'li ETag + immutable cache. 50.000 koltuk olduğu için yanıt büyüktür; Postman'de önizleme kapalı tutun.",
             "auth": {
               "type": "noauth"
@@ -209,9 +199,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/catalog/events/{{eventId}}/availability"
-            },
+            "url": "{{baseUrl}}/api/catalog/events/{{eventId}}/availability",
             "description": "Koltuk başına 2 bit (0 boş, 1 tutuluyor, 2 satıldı), gzip. Test betiği bitmap'i çözüp rastgele 2 boş koltuğu `seatIds` değişkenine yazar. Koltuk id'si = `seatBase` + indeks (temiz seed'de seatBase=1).",
             "auth": {
               "type": "noauth"
@@ -254,9 +242,7 @@
                 "value": "dev-pass"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/join"
-            },
+            "url": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/join",
             "description": "Captcha stub'ı `dev-pass` kabul eder. İdempotent: ikinci çağrı sırayı değiştirmez. Captcha başlığı yoksa 403 döner."
           },
           "event": [
@@ -282,9 +268,7 @@
                 "value": "{{queueToken}}"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/status"
-            },
+            "url": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/status",
             "description": "Durumlar: LOTTERY, WAITING, ADMITTED, SOLD_OUT. Her yanıt yeni bir `queueToken` döner (rank gömülü), betik bunu saklar. ADMITTED olunca `accessToken` saklanır. Collection Runner'da kendini en fazla 30 kez tekrarlar."
           },
           "event": [
@@ -332,9 +316,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/booking/events/{{eventId}}/holds"
-            },
+            "url": "{{baseUrl}}/api/booking/events/{{eventId}}/holds",
             "description": "`X-Access-Token` (kuyruktan) ve `Idempotency-Key` zorunlu. Aynı anahtar tekrar gönderilirse 200 ile aynı order döner. Koltuklar başkasındaysa 409, hesap başına 4 koltuk aşılırsa 422.",
             "body": {
               "mode": "raw",
@@ -379,9 +361,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/booking/events/{{eventId}}/holds"
-            },
+            "url": "{{baseUrl}}/api/booking/events/{{eventId}}/holds",
             "description": "Aynı `Idempotency-Key`: yeni order oluşmaz, 200 ve aynı orderId döner.",
             "body": {
               "mode": "raw",
@@ -411,9 +391,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/booking/orders/{{orderId}}"
-            },
+            "url": "{{baseUrl}}/api/booking/orders/{{orderId}}",
             "description": "HELD durumunda ve `holdExpiresAt` ile gelir. Yalnızca sahibi görebilir."
           },
           "event": [
@@ -445,9 +423,7 @@
                 "value": "{{userId}}-pay-1"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/payments/orders/{{orderId}}/payments"
-            },
+            "url": "{{baseUrl}}/api/payments/orders/{{orderId}}/payments",
             "description": "`Idempotency-Key` zorunlu. 202 döner; mock sağlayıcı ~0,5 sn sonra webhook gönderir. Order HELD → PAYMENT_PENDING → PAID olur."
           },
           "event": [
@@ -473,9 +449,7 @@
                 "value": "{{userId}}-pay-1"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/payments/orders/{{orderId}}/payments"
-            },
+            "url": "{{baseUrl}}/api/payments/orders/{{orderId}}/payments",
             "description": "Aynı `Idempotency-Key` ile ikinci istek yeni ödeme açmaz, mevcut kaydı döner."
           },
           "event": [
@@ -495,9 +469,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/booking/orders/{{orderId}}"
-            },
+            "url": "{{baseUrl}}/api/booking/orders/{{orderId}}",
             "description": "Webhook gecikirse ya da kaybolursa bu poll ödeme kontrolünü de tetikler. Betik PAID olana kadar kendini en fazla 30 kez tekrarlar."
           },
           "event": [
@@ -527,9 +499,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{invoiceUrl}}/invoices/by-order/{{orderId}}"
-            },
+            "url": "{{invoiceUrl}}/invoices/by-order/{{orderId}}",
             "description": "OrderPaid olayından sipariş başına tek fatura üretilir. Henüz gelmediyse 404, birkaç sn sonra tekrar deneyin. Servis portundan doğrudan çağrılır.",
             "auth": {
               "type": "noauth"
@@ -557,9 +527,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{notificationInternal}}/internal/mock/emails?orderId={{orderId}}"
-            },
+            "url": "{{notificationInternal}}/internal/mock/emails?orderId={{orderId}}",
             "description": "Mock e-posta kutusu: tam bir kayıt beklenir (çift gönderim görünür olsun diye tabloda UNIQUE yok).",
             "auth": {
               "type": "noauth"
@@ -583,9 +551,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{reportingUrl}}/reports/sales?eventId={{eventId}}"
-            },
+            "url": "{{reportingUrl}}/reports/sales?eventId={{eventId}}",
             "description": "Dakikalık satış toplamları.",
             "auth": {
               "type": "noauth"
@@ -614,9 +580,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/booking/orders/1"
-            },
+            "url": "{{baseUrl}}/api/booking/orders/1",
             "description": "",
             "auth": {
               "type": "noauth"
@@ -639,9 +603,7 @@
           "request": {
             "method": "POST",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/join"
-            },
+            "url": "{{baseUrl}}/api/queue/events/{{eventId}}/queue/join",
             "description": ""
           },
           "event": [
@@ -670,9 +632,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/booking/events/{{eventId}}/holds"
-            },
+            "url": "{{baseUrl}}/api/booking/events/{{eventId}}/holds",
             "description": "",
             "body": {
               "mode": "raw",
@@ -706,9 +666,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/booking/internal/admin/rebuild-inventory"
-            },
+            "url": "{{baseUrl}}/api/booking/internal/admin/rebuild-inventory",
             "description": ""
           },
           "event": [
@@ -733,9 +691,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{paymentInternal}}/webhooks/payments"
-            },
+            "url": "{{paymentInternal}}/webhooks/payments",
             "description": "",
             "body": {
               "mode": "raw",
@@ -778,9 +734,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{queueInternal}}/internal/admin/queue/{{eventId}}/pause"
-            },
+            "url": "{{queueInternal}}/internal/admin/queue/{{eventId}}/pause",
             "description": "Duraklarken `served` ilerlemez, kimse içeri alınmaz.",
             "auth": {
               "type": "noauth"
@@ -808,9 +762,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{queueInternal}}/internal/admin/queue/{{eventId}}/resume"
-            },
+            "url": "{{queueInternal}}/internal/admin/queue/{{eventId}}/resume",
             "description": "",
             "auth": {
               "type": "noauth"
@@ -838,9 +790,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{bookingInternal}}/internal/admin/rebuild-inventory"
-            },
+            "url": "{{bookingInternal}}/internal/admin/rebuild-inventory",
             "description": "`redis-inventory` kaybolursa (FLUSHALL, restart) HELD/SOLD koltuk anahtarlarını geri yazar.",
             "auth": {
               "type": "noauth"
@@ -868,9 +818,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{paymentInternal}}/internal/mock/payment/config"
-            },
+            "url": "{{paymentInternal}}/internal/mock/payment/config",
             "description": "",
             "auth": {
               "type": "noauth"
@@ -902,9 +850,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{paymentInternal}}/internal/mock/payment/config"
-            },
+            "url": "{{paymentInternal}}/internal/mock/payment/config",
             "description": "Sağlayıcı timeout verir ve webhook kaybolur: ödeme PENDING kalır (başarısızlık değil), reconciliation (60 sn, 2 dk, 5 dk) sonucu bulur. İşi bitince 0.2'yi çalıştırıp sıfırlayın.",
             "body": {
               "mode": "raw",
@@ -941,9 +887,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{paymentInternal}}/internal/mock/payment/stats"
-            },
+            "url": "{{paymentInternal}}/internal/mock/payment/stats",
             "description": "",
             "auth": {
               "type": "noauth"
@@ -971,9 +915,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{paymentInternal}}/internal/mock/payment/reset"
-            },
+            "url": "{{paymentInternal}}/internal/mock/payment/reset",
             "description": "",
             "auth": {
               "type": "noauth"
@@ -1001,9 +943,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{notificationInternal}}/internal/mock/email/config"
-            },
+            "url": "{{notificationInternal}}/internal/mock/email/config",
             "description": "",
             "auth": {
               "type": "noauth"
@@ -1035,9 +975,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{notificationInternal}}/internal/mock/email/config"
-            },
+            "url": "{{notificationInternal}}/internal/mock/email/config",
             "description": "Bilet yine DB'de durur, e-posta yeniden denemeyle (üstel bekleme, sonra .DLT) gider. Düzeltmek için failRate=0 gönderin.",
             "body": {
               "mode": "raw",
@@ -1078,9 +1016,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{notificationInternal}}/internal/mock/email/config"
-            },
+            "url": "{{notificationInternal}}/internal/mock/email/config",
             "description": "",
             "body": {
               "mode": "raw",
@@ -1117,9 +1053,7 @@
                 "value": "{{internalToken}}"
               }
             ],
-            "url": {
-              "raw": "{{paymentInternal}}/internal/payments/by-order/{{orderId}}/check"
-            },
+            "url": "{{paymentInternal}}/internal/payments/by-order/{{orderId}}/check",
             "description": "Normalde `GET /orders/{id}` bunu kendisi çağırır. PENDING ödeme için sağlayıcıya sorar.",
             "auth": {
               "type": "noauth"
@@ -1140,9 +1074,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{bookingInternal}}/internal/orders/{{orderId}}/begin-payment"
-            },
+            "url": "{{bookingInternal}}/internal/orders/{{orderId}}/begin-payment",
             "description": "Normalde payment-service çağırır: HELD → PAYMENT_PENDING (hold sayacı durur). Elle denemek için yeni bir HELD order gerekir.",
             "body": {
               "mode": "raw",
@@ -1172,9 +1104,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{paymentInternal}}/webhooks/payments"
-            },
+            "url": "{{paymentInternal}}/webhooks/payments",
             "description": "Gövdenin HMAC-SHA256 imzası (hex) `X-Signature` başlığına yazılır (secret: `webhookSecret`). `providerRef`/`idempotencyKey` gerçek bir PENDING ödemeye ait olmalı; aynı `eventId` ikinci kez gelirse 'duplicate' döner. Betik imzayı otomatik hesaplar.",
             "body": {
               "mode": "raw",
@@ -1207,9 +1137,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/booking/orders/{{orderId}}/holds"
-            },
+            "url": "{{baseUrl}}/api/booking/orders/{{orderId}}/holds",
             "description": "Yalnızca HELD order bırakılabilir (HELD → CANCELLED). PAID order için 409 döner. Denemek için önce yeni kullanıcıyla (1.1) yeni hold alın, ödemeye geçmeyin."
           }
         }
